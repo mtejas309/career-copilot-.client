@@ -47,7 +47,7 @@ function StartScreen({ onStart, loading }) {
 }
 
 // Step 2: Single question
-function QuestionScreen({ session, qIndex, onNext, onFinish }) {
+function QuestionScreen({ session, qIndex, onNext }) {
   const q = session.questions[qIndex]
   const [answer, setAnswer] = useState('')
   const [hintOpen, setHintOpen] = useState(false)
@@ -232,7 +232,7 @@ function SummaryScreen({ summary, onRetake }) {
         className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 text-center"
       >
         <p className="text-gray-400 text-sm mb-2">Overall Score</p>
-        <p className="text-6xl font-bold text-white mb-1">{summary.overallScore}<span className="text-2xl text-gray-400">/10</span></p>
+        <p className="text-6xl font-bold text-white mb-1">{summary.overallScore}<span className="text-2xl text-gray-400">/100</span></p>
         <div className="flex justify-center items-center gap-2 mt-3 flex-wrap">
           <Tag label={summary.readyToInterview ? 'Ready to Interview ✓' : 'More Practice Needed'} colorClass={readyColor} />
           <ProviderBadge provider={summary.provider} prefix="via" />
@@ -273,7 +273,7 @@ function SummaryScreen({ summary, onRetake }) {
         )}
       </div>
 
-      {summary.recommendations?.length > 0 && (
+      {summary.topRecommendations?.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -282,7 +282,7 @@ function SummaryScreen({ summary, onRetake }) {
         >
           <p className="text-violet-300 text-xs font-medium uppercase tracking-wide mb-4">Top Recommendations</p>
           <ul className="space-y-2">
-            {summary.recommendations.map((r, i) => (
+            {summary.topRecommendations.map((r, i) => (
               <li key={i} className="text-violet-200 text-sm flex items-start gap-2">
                 <span className="text-violet-400 shrink-0 mt-0.5">→</span> {r}
               </li>
@@ -309,6 +309,7 @@ export default function MockInterview() {
   const [summary, setSummary] = useState(null)
   const [starting, setStarting] = useState(false)
   const [summarising, setSummarising] = useState(false)
+  const [summaryFailed, setSummaryFailed] = useState(false)
   const [error, setError] = useState('')
 
   const handleStart = async () => {
@@ -342,6 +343,8 @@ export default function MockInterview() {
 
   const fetchSummary = async (allAnswers) => {
     setSummarising(true)
+    setSummaryFailed(false)
+    setError('')
     try {
       const res = await getInterviewSummary({
         questions: allAnswers.map((a) => a.question),
@@ -350,6 +353,7 @@ export default function MockInterview() {
       setSummary(res.data)
       setStep('summary')
     } catch {
+      setSummaryFailed(true)
       setError('Failed to generate summary. Please try again.')
     } finally {
       setSummarising(false)
@@ -362,6 +366,8 @@ export default function MockInterview() {
     setAnswers([])
     setQIndex(0)
     setSummary(null)
+    setSummaryFailed(false)
+    setError('')
   }
 
   return (
@@ -379,7 +385,8 @@ export default function MockInterview() {
         </div>
       )}
 
-      {!summarising && (
+      {summaryFailed && !summarising && <button onClick={() => fetchSummary(answers)} className="my-4 rounded-lg bg-violet-600 px-4 py-2 text-white">Retry summary</button>}
+      {!summarising && !summaryFailed && (
         <AnimatePresence mode="wait">
           {step === 'start' && (
             <motion.div key="start" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -392,7 +399,6 @@ export default function MockInterview() {
                 session={session}
                 qIndex={qIndex}
                 onNext={handleNext}
-                onFinish={fetchSummary}
               />
             </motion.div>
           )}

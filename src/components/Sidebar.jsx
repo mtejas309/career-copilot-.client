@@ -1,7 +1,7 @@
 import { useState, memo } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { useSidebar } from '../context/SidebarContext'
+import { useAuth } from '../context/authContextValue'
+import { useSidebar } from '../context/sidebarContextValue'
 import LogoutModal from './LogoutModal'
 import {
   LayoutDashboard, FileText, Map, MessageSquare,

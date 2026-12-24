@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/authContextValue'
 import { m as motion } from 'framer-motion'
 import { useMotion } from '../hooks/useMotion'
 
@@ -119,7 +119,7 @@ function CardItem({ card, springs, reduced, agentBadge }) {
 
 export default function DashboardHome() {
   const { user } = useAuth()
-  const { fadeUp, slideIn, stagger, interactive, springs, reduced } = useMotion()
+  const { fadeUp, slideIn, springs, reduced } = useMotion()
   const firstName = user?.name?.split(' ')[0] || 'there'
 
   return (

@@ -2,7 +2,8 @@ import Sidebar from './Sidebar'
 import AiPanel from './AiPanel'
 import Header from './Header'
 import { Outlet, useLocation } from 'react-router-dom'
-import { SidebarProvider, useSidebar } from '../context/SidebarContext'
+import { SidebarProvider } from '../context/SidebarContext'
+import { useSidebar } from '../context/sidebarContextValue'
 
 const HIDE_AI_PANEL = ['/dashboard/chat']
 

@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { useTheme } from '../context/ThemeContext'
+import { useAuth } from '../context/authContextValue'
+import { useTheme } from '../context/themeContextValue'
 import { Bell, Sun, Moon } from 'lucide-react'
 import { m as motion } from 'framer-motion'
 import { useMotion } from '../hooks/useMotion'
@@ -18,7 +18,7 @@ export default function Header() {
   const { user } = useAuth()
   const { isDark, toggle } = useTheme()
   const { pathname } = useLocation()
-  const { fadeUp, springs } = useMotion()
+  const { fadeUp } = useMotion()
 
   const meta = PAGE_META[pathname] || { title: 'Dashboard', subtitle: '' }
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, memo } from 'react'
 import { sendMessage, getChatHistory, clearChatHistory } from '../api/chat'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/authContextValue'
 import { Sparkles, Trash2, Send } from 'lucide-react'
 import { m as motion, AnimatePresence } from 'framer-motion'
 import { SkeletonChatMessage } from './Skeleton'
@@ -42,12 +42,13 @@ const STARTERS = [
 
 const AiPanel = memo(function AiPanel() {
   const { user } = useAuth()
-  const { scaleIn, fadeUp, springs, reduced } = useMotion()
+  const { springs, reduced } = useMotion()
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [historyLoaded, setHistoryLoaded] = useState(false)
   const bottomRef = useRef()
+  const messageSequence = useRef(0)
   const textareaRef = useRef()
 
   useEffect(() => {
@@ -65,8 +66,9 @@ const AiPanel = memo(function AiPanel() {
     const content = text || input.trim()
     if (!content || loading) return
     setInput('')
+    const tempId = 'local-' + (++messageSequence.current)
 
-    setMessages((prev) => [...prev, { role: 'user', content, id: Date.now() }])
+    setMessages((prev) => [...prev, { role: 'user', content, id: tempId }])
     setLoading(true)
 
     try {
@@ -75,7 +77,7 @@ const AiPanel = memo(function AiPanel() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Something went wrong. Try again.', id: Date.now() + 1 },
+        { role: 'assistant', content: 'Something went wrong. Try again.', id: tempId + '-error' },
       ])
     } finally {
       setLoading(false)

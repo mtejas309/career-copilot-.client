@@ -5,7 +5,7 @@ import { SkeletonWeekCard } from '../components/Skeleton'
 
 import ProviderBadge from '../components/ProviderBadge'
 
-function WeekCard({ week, onToggleGoal, index }) {
+function WeekCard({ week, onToggleGoal, index, pendingGoals }) {
   const completed = week.goals.filter((g) => g.completed).length
   const total = week.goals.length
   const progress = total ? Math.round((completed / total) * 100) : 0
@@ -36,6 +36,7 @@ function WeekCard({ week, onToggleGoal, index }) {
         {week.goals.map((goal) => (
           <li key={goal.id} className="flex items-start gap-3">
             <button
+              disabled={pendingGoals.has(goal.id)}
               onClick={() => onToggleGoal(goal.id, goal.completed)}
               className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
                 goal.completed
@@ -73,6 +74,7 @@ export default function Roadmap() {
   const [provider, setProvider] = useState(null)
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
+  const [pendingGoals, setPendingGoals] = useState(new Set())
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -100,6 +102,9 @@ export default function Roadmap() {
   }
 
   const handleToggleGoal = async (goalId, currentCompleted) => {
+    if (pendingGoals.has(goalId)) return
+    setPendingGoals(prev => new Set([...prev, goalId]))
+    setError('')
     setRoadmap((prev) => ({
       ...prev,
       weeks: prev.weeks.map((w) => ({
@@ -110,7 +115,7 @@ export default function Roadmap() {
       })),
     }))
     try {
-      const res = await updateGoalStatus(goalId)
+      const res = await updateGoalStatus(goalId, !currentCompleted)
       setRoadmap((prev) => ({
         ...prev,
         weeks: prev.weeks.map((w) => ({
@@ -119,6 +124,7 @@ export default function Roadmap() {
         })),
       }))
     } catch {
+      setError('Could not update goal. Please retry.')
       setRoadmap((prev) => ({
         ...prev,
         weeks: prev.weeks.map((w) => ({
@@ -128,6 +134,8 @@ export default function Roadmap() {
           ),
         })),
       }))
+    } finally {
+      setPendingGoals(prev => { const next = new Set(prev); next.delete(goalId); return next })
     }
   }
 
@@ -208,7 +216,7 @@ export default function Roadmap() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {roadmap.weeks?.map((week, i) => (
-              <WeekCard key={week.id} week={week} onToggleGoal={handleToggleGoal} index={i} />
+              <WeekCard key={week.id} week={week} onToggleGoal={handleToggleGoal} index={i} pendingGoals={pendingGoals} />
             ))}
           </div>
         </>

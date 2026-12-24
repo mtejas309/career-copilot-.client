@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getProfile, updateProfile } from '../api/profile'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/authContextValue'
 import { m as motion } from 'framer-motion'
 import { SkeletonProfileSection } from '../components/Skeleton'
 
@@ -10,7 +10,7 @@ const SKILL_SUGGESTIONS = [
 ]
 
 export default function Profile() {
-  const { user, setUser } = useAuth()
+  const { user } = useAuth()
   const [form, setForm] = useState({
     name: '',
     education: '',
@@ -30,18 +30,18 @@ export default function Profile() {
   useEffect(() => {
     getProfile()
       .then((res) => {
-        const d = res.data
+        const d = res.data || {}
         setForm({
           name: user?.name || '',
           education: d.education || '',
           skills: d.skills || [],
           interests: d.interests || [],
           careerGoal: d.careerGoal || '',
-          salaryGoal: d.salaryGoal || '',
-          dailyStudyHours: d.dailyStudyHours || '',
+          salaryGoal: d.salaryGoal ?? '',
+          dailyStudyHours: d.dailyStudyHours ?? '',
         })
       })
-      .catch(() => setForm((prev) => ({ ...prev, name: user?.name || '' })))
+      .catch(() => setError('Unable to load profile. Refresh to try again.'))
       .finally(() => setLoading(false))
   }, [user])
 
@@ -74,10 +74,9 @@ export default function Profile() {
         skills: form.skills,
         interests: form.interests,
         careerGoal: form.careerGoal,
-        salaryGoal: form.salaryGoal ? Number(form.salaryGoal) : undefined,
-        dailyStudyHours: form.dailyStudyHours ? Number(form.dailyStudyHours) : undefined,
+        salaryGoal: form.salaryGoal ? Number(form.salaryGoal) : null,
+        dailyStudyHours: form.dailyStudyHours ? Number(form.dailyStudyHours) : null,
       })
-      setUser((prev) => ({ ...prev, name: form.name }))
       setSaved(true)
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to save profile.')

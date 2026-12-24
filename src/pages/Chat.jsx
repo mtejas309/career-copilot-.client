@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { sendMessage, getChatHistory, clearChatHistory } from '../api/chat'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/authContextValue'
 import { m as motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import ProviderBadge from '../components/ProviderBadge'
@@ -75,6 +75,7 @@ export default function Chat() {
   const [loading, setLoading] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(true)
   const bottomRef = useRef()
+  const messageSequence = useRef(0)
 
   useEffect(() => {
     getChatHistory()
@@ -91,8 +92,9 @@ export default function Chat() {
     const content = text || input.trim()
     if (!content || loading) return
     setInput('')
+    const tempId = 'local-' + (++messageSequence.current)
 
-    const userMsg = { role: 'user', content, id: Date.now() }
+    const userMsg = { role: 'user', content, id: tempId }
     setMessages((prev) => [...prev, userMsg])
     setLoading(true)
 
@@ -102,7 +104,7 @@ export default function Chat() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.', id: Date.now() + 1 },
+        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.', id: tempId + '-error' },
       ])
     } finally {
       setLoading(false)

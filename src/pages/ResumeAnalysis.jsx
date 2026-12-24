@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react'
-import { uploadResume } from '../api/resume'
+import { useState, useRef, useEffect } from 'react'
+import { uploadResume, getResumeAnalysis, retryResumeAnalysis } from '../api/resume'
 import { m as motion } from 'framer-motion'
 import Tag from '../components/Tag'
 import ProviderBadge from '../components/ProviderBadge'
@@ -8,16 +8,46 @@ export default function ResumeAnalysis() {
   const [analysis, setAnalysis] = useState(null)
   const [provider, setProvider] = useState(null)
   const [uploading, setUploading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [retrying, setRetrying] = useState(false)
+  const [pendingAnalysis, setPendingAnalysis] = useState(false)
   const [error, setError] = useState('')
   const [dragOver, setDragOver] = useState(false)
   const fileRef = useRef()
 
+  useEffect(() => {
+    let active = true
+    getResumeAnalysis().then(({ data }) => {
+      if (!active) return
+      setAnalysis(data.analysisJson)
+      setProvider(data.provider || null)
+      setPendingAnalysis(!data.analysisJson)
+    }).catch(err => {
+      if (active && err.response?.status !== 404) setError('Unable to load saved resume. Refresh to try again.')
+    }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  const retryAnalysis = async () => {
+    setRetrying(true)
+    setError('')
+    try {
+      const { data } = await retryResumeAnalysis()
+      setAnalysis(data.analysisJson)
+      setProvider(data.provider || null)
+      setPendingAnalysis(!data.analysisJson)
+    } catch (err) {
+      setError(err.response?.data?.error || 'Analysis failed. Your resume is still saved.')
+    } finally { setRetrying(false) }
+  }
+
   const handleFile = async (file) => {
-    if (!file) return
-    if (file.type !== 'application/pdf' && !file.name.endsWith('.docx')) {
+    if (!file || uploading || retrying || loading) return
+    if (!/\.(pdf|docx)$/i.test(file.name)) {
       setError('Please upload a PDF or DOCX file.')
       return
     }
+    if (file.size > 10 * 1024 * 1024) { setError('Maximum file size is 10 MB.'); return }
     setError('')
     setUploading(true)
     try {
@@ -25,6 +55,7 @@ export default function ResumeAnalysis() {
       formData.append('resume', file)
       const res = await uploadResume(formData)
       setAnalysis(res.data.analysisJson)
+      setPendingAnalysis(!res.data.analysisJson)
       setProvider(res.data.provider || null)
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to analyze resume. Please try again.')
@@ -39,18 +70,28 @@ export default function ResumeAnalysis() {
     handleFile(e.dataTransfer.files[0])
   }
 
+  if (loading) return <p className="p-8" role="status">Loading saved resume…</p>
+
   return (
     <div className="p-8 max-w-4xl">
       <div className="mb-8">
         <p className="text-gray-500 dark:text-gray-400">Upload your resume and get AI-powered career insights instantly.</p>
       </div>
 
+      {pendingAnalysis && (
+        <div className="mb-4 rounded-xl border border-amber-400 p-4">
+          <p>Your resume is saved, but AI analysis is pending.</p>
+          <button disabled={retrying || uploading} onClick={retryAnalysis} className="mt-2 rounded-lg bg-violet-600 px-4 py-2 text-white disabled:opacity-50">
+            {retrying ? 'Retrying…' : 'Retry analysis'}
+          </button>
+        </div>
+      )}
       {/* Upload Zone */}
       {!analysis && (
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          onClick={() => fileRef.current.click()}
+          onClick={() => { if (!uploading && !retrying) fileRef.current?.click() }}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
@@ -64,8 +105,9 @@ export default function ResumeAnalysis() {
             ref={fileRef}
             type="file"
             accept=".pdf,.docx"
+            disabled={uploading || retrying}
             className="hidden"
-            onChange={(e) => handleFile(e.target.files[0])}
+            onChange={(e) => { handleFile(e.target.files[0]); e.target.value = '' }}
           />
           {uploading ? (
             <div className="flex flex-col items-center gap-4">

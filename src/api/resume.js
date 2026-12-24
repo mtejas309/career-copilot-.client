@@ -6,3 +6,5 @@ export const uploadResume = (formData) =>
   })
 
 export const getResumeAnalysis = () => api.get('/resume/analysis')
+
+export const retryResumeAnalysis = () => api.post('/resume/retry')

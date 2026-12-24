@@ -75,6 +75,7 @@ const mockResume = {
 
 mock.onPost('/resume/upload').reply(201, mockResume)
 mock.onGet('/resume/analysis').reply(200, mockResume)
+mock.onPost('/resume/retry').reply(200, mockResume)
 
 // ── ROADMAP ───────────────────────────────────────────────────────────────────
 
@@ -143,8 +144,12 @@ mock.onPatch(/\/roadmap\/goals\/\d+/).reply((config) => {
   const id = Number(config.url.split('/').pop())
   const goal = goalMap[id]
   if (!goal) return [404, { error: 'Goal not found' }]
-  goal.completed = !goal.completed
-  goal.completedAt = goal.completed ? new Date().toISOString() : null
+  const { completed } = JSON.parse(config.data || '{}')
+  if (typeof completed !== 'boolean') return [400, { error: 'completed is required' }]
+  if (goal.completed !== completed) {
+    goal.completed = completed
+    goal.completedAt = completed ? new Date().toISOString() : null
+  }
   return [200, { ...goal }]
 })
 

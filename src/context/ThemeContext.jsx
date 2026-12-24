@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-const ThemeContext = createContext(null)
+import { ThemeContext } from './themeContextValue'
 
 function getInitialTheme() {
   const stored = localStorage.getItem('theme')
@@ -43,4 +43,3 @@ export function ThemeProvider({ children }) {
   )
 }
 
-export const useTheme = () => useContext(ThemeContext)

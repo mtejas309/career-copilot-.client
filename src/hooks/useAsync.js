@@ -1,21 +1,15 @@
 import { useState, useEffect } from 'react'
 
-export function useAsync(fn, deps = []) {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
+// The caller supplies a stable async function (all existing callers use module-level API functions).
+export function useAsync(fn) {
+  const [result, setResult] = useState(null)
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
-    setError('')
-    fn()
-      .then((r) => { if (!cancelled) setData(r.data) })
-      .catch(() => { if (!cancelled) setError('Something went wrong. Please try again.') })
-      .finally(() => { if (!cancelled) setLoading(false) })
+    Promise.resolve().then(() => fn())
+      .then(r => { if (!cancelled) setResult({ fn, data: r.data, error: '' }) })
+      .catch(() => { if (!cancelled) setResult({ fn, data: null, error: 'Something went wrong. Please try again.' }) })
     return () => { cancelled = true }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-
-  return { data, loading, error }
+  }, [fn])
+  if (result?.fn !== fn) return { data: null, loading: true, error: '' }
+  return { data: result.data, loading: false, error: result.error }
 }
