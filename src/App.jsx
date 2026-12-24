@@ -1,34 +1,29 @@
+import ErrorBoundary from './shared/ui/ErrorBoundary'
+import ToastProvider from './shared/ui/ToastProvider'
+import { LoadingState } from './shared/ui/Feedback'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { LazyMotion, domAnimation, AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { springs } from './hooks/useMotion'
-import ProtectedRoute from './components/ProtectedRoute'
-import AdminRoute from './components/AdminRoute'
-import DashboardLayout from './components/DashboardLayout'
+import ProtectedRoute from './features/auth/ProtectedRoute'
+import AdminRoute from './features/admin/AdminRoute'
+import DashboardLayout from './layouts/DashboardLayout'
 
-const Landing        = lazy(() => import('./pages/Landing'))
-const Signup         = lazy(() => import('./pages/Signup'))
-const Login          = lazy(() => import('./pages/Login'))
-const DashboardHome  = lazy(() => import('./pages/DashboardHome'))
-const ResumeAnalysis = lazy(() => import('./pages/ResumeAnalysis'))
-const Roadmap        = lazy(() => import('./pages/Roadmap'))
-const Chat           = lazy(() => import('./pages/Chat'))
-const Profile        = lazy(() => import('./pages/Profile'))
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
-const JobReadiness   = lazy(() => import('./pages/JobReadiness'))
-const DailyStudyPlan = lazy(() => import('./pages/DailyStudyPlan'))
-const CareerPath     = lazy(() => import('./pages/CareerPath'))
-const MockInterview  = lazy(() => import('./pages/MockInterview'))
-
-function PageFallback() {
-  return (
-    <div className="flex items-center justify-center h-full">
-      <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-    </div>
-  )
-}
+const Landing        = lazy(() => import('./features/dashboard/Landing'))
+const Signup         = lazy(() => import('./features/auth/Signup'))
+const Login          = lazy(() => import('./features/auth/Login'))
+const DashboardHome  = lazy(() => import('./features/dashboard/DashboardHome'))
+const ResumeAnalysis = lazy(() => import('./features/resume/ResumeAnalysis'))
+const Roadmap        = lazy(() => import('./features/learning/Roadmap'))
+const Chat           = lazy(() => import('./features/chat/Chat'))
+const Profile        = lazy(() => import('./features/profile/Profile'))
+const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard'))
+const JobReadiness   = lazy(() => import('./features/career/JobReadiness'))
+const DailyStudyPlan = lazy(() => import('./features/learning/DailyStudyPlan'))
+const CareerPath     = lazy(() => import('./features/career/CareerPath'))
+const MockInterview  = lazy(() => import('./features/interview/MockInterview'))
 
 function PageWrapper({ children }) {
   const reduced = useReducedMotion()
@@ -39,9 +34,9 @@ function PageWrapper({ children }) {
   }
   return (
     <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" className="h-full">
-      <Suspense fallback={<PageFallback />}>
-        {children}
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<LoadingState />}>{children}</Suspense>
+      </ErrorBoundary>
     </motion.div>
   )
 }
@@ -95,7 +90,9 @@ export default function App() {
       <ThemeProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AnimatedRoutes />
+            <ToastProvider>
+              <AnimatedRoutes />
+            </ToastProvider>
           </BrowserRouter>
         </AuthProvider>
       </ThemeProvider>
