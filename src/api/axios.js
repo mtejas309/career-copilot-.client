@@ -14,9 +14,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && !['/auth/login', '/auth/signup'].includes(err.config?.url)) {
+    const token = localStorage.getItem('token')
+    if (
+      err.response?.status === 401 &&
+      token &&
+      err.config?.headers?.Authorization === `Bearer ${token}` &&
+      !['/auth/login', '/auth/signup'].includes(err.config?.url)
+    ) {
       localStorage.removeItem('token')
-      window.location.href = '/login'
+      window.location.replace('/login')
     }
     return Promise.reject(err)
   }

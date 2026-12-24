@@ -1,3 +1,4 @@
+import { aiErrorMessage } from '../api/aiErrorMessage'
 import { useState, useEffect } from 'react'
 
 // The caller supplies a stable async function (all existing callers use module-level API functions).
@@ -7,7 +8,7 @@ export function useAsync(fn) {
     let cancelled = false
     Promise.resolve().then(() => fn())
       .then(r => { if (!cancelled) setResult({ fn, data: r.data, error: '' }) })
-      .catch(() => { if (!cancelled) setResult({ fn, data: null, error: 'Something went wrong. Please try again.' }) })
+      .catch(err => { if (!cancelled) setResult({ fn, data: null, error: aiErrorMessage(err, 'Something went wrong. Please try again.') }) })
     return () => { cancelled = true }
   }, [fn])
   if (result?.fn !== fn) return { data: null, loading: true, error: '' }

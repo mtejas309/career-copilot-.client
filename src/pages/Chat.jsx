@@ -1,3 +1,4 @@
+import { aiErrorMessage } from '../api/aiErrorMessage'
 import { useState, useEffect, useRef } from 'react'
 import { sendMessage, getChatHistory, clearChatHistory } from '../api/chat'
 import { useAuth } from '../context/authContextValue'
@@ -70,6 +71,7 @@ const STARTER_PROMPTS = [
 
 export default function Chat() {
   const { user } = useAuth()
+  const [historyError, setHistoryError] = useState('')
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -80,7 +82,7 @@ export default function Chat() {
   useEffect(() => {
     getChatHistory()
       .then((res) => setMessages(res.data || []))
-      .catch(() => setMessages([]))
+      .catch(() => setHistoryError('Unable to load chat history. Refresh to try again.'))
       .finally(() => setHistoryLoading(false))
   }, [])
 
@@ -101,10 +103,10 @@ export default function Chat() {
     try {
       const res = await sendMessage(content)
       setMessages((prev) => [...prev, res.data])
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Sorry, I encountered an error. Please try again.', id: tempId + '-error' },
+        { role: 'assistant', content: aiErrorMessage(err, 'Sorry, I encountered an error. Please try again.'), id: tempId + '-error' },
       ])
     } finally {
       setLoading(false)
@@ -112,8 +114,13 @@ export default function Chat() {
   }
 
   const handleClear = async () => {
-    await clearChatHistory()
-    setMessages([])
+    try {
+      await clearChatHistory()
+      setHistoryError('')
+      setMessages([])
+    } catch {
+      setHistoryError('Unable to clear chat history. Please try again.')
+    }
   }
 
   const handleKeyDown = (e) => {
@@ -135,9 +142,8 @@ export default function Chat() {
           </div>
           <div>
             <p className="text-gray-900 dark:text-white font-semibold text-sm">AI Career Mentor</p>
-            <p className="text-green-500 dark:text-green-400 text-xs flex items-center gap-1">
-              <span className="w-1.5 h-1.5 bg-green-400 rounded-full inline-block animate-pulse" />
-              Online · Remembers your history
+            <p className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">
+              Career guidance
             </p>
           </div>
         </div>
@@ -147,6 +153,10 @@ export default function Chat() {
           </button>
         )}
       </div>
+
+      {historyError && (
+        <p role="alert" className="px-4 py-2 text-sm text-red-700 dark:text-red-300">{historyError}</p>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-6 py-6">
