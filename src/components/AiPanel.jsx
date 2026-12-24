@@ -1,3 +1,4 @@
+import { aiErrorMessage } from '../api/aiErrorMessage'
 import { useState, useEffect, useRef, memo } from 'react'
 import { sendMessage, getChatHistory, clearChatHistory } from '../api/chat'
 import { useAuth } from '../context/authContextValue'
@@ -43,6 +44,7 @@ const STARTERS = [
 const AiPanel = memo(function AiPanel() {
   const { user } = useAuth()
   const { springs, reduced } = useMotion()
+  const [historyError, setHistoryError] = useState('')
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -54,7 +56,7 @@ const AiPanel = memo(function AiPanel() {
   useEffect(() => {
     getChatHistory()
       .then((res) => setMessages(res.data || []))
-      .catch(() => setMessages([]))
+      .catch(() => setHistoryError('Unable to load chat history. Refresh to try again.'))
       .finally(() => setHistoryLoaded(true))
   }, [])
 
@@ -74,10 +76,10 @@ const AiPanel = memo(function AiPanel() {
     try {
       const res = await sendMessage(content)
       setMessages((prev) => [...prev, res.data])
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Something went wrong. Try again.', id: tempId + '-error' },
+        { role: 'assistant', content: aiErrorMessage(err, 'Something went wrong. Try again.'), id: tempId + '-error' },
       ])
     } finally {
       setLoading(false)
@@ -86,8 +88,13 @@ const AiPanel = memo(function AiPanel() {
   }
 
   const handleClear = async () => {
-    await clearChatHistory()
-    setMessages([])
+    try {
+      await clearChatHistory()
+      setHistoryError('')
+      setMessages([])
+    } catch {
+      setHistoryError('Unable to clear chat history. Please try again.')
+    }
   }
 
   const handleKeyDown = (e) => {
@@ -112,8 +119,7 @@ const AiPanel = memo(function AiPanel() {
           <div>
             <p className="text-gray-900 dark:text-white text-sm font-semibold leading-none">AI Mentor</p>
             <div className="flex items-center gap-1 mt-0.5">
-              <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
-              <span className="text-green-500 dark:text-green-400 text-xs">Online</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">Career guidance</span>
             </div>
           </div>
         </div>
@@ -127,6 +133,10 @@ const AiPanel = memo(function AiPanel() {
           </button>
         )}
       </div>
+
+      {historyError && (
+        <p role="alert" className="px-4 py-2 text-sm text-red-700 dark:text-red-300">{historyError}</p>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">

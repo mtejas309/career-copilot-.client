@@ -1,3 +1,4 @@
+import { aiErrorMessage } from '../api/aiErrorMessage'
 import { useState } from 'react'
 import { m as motion, AnimatePresence } from 'framer-motion'
 import { startInterview, evaluateAnswer, getInterviewSummary } from '../api/agents'
@@ -65,8 +66,8 @@ function QuestionScreen({ session, qIndex, onNext }) {
       setEvaluation(res.data)
       // record answer in parent
       onNext(q.question, answer, res.data, false)
-    } catch {
-      setError('Failed to evaluate answer. Please try again.')
+    } catch (err) {
+      setError(aiErrorMessage(err, 'Failed to evaluate answer. Please try again.'))
     } finally {
       setSubmitting(false)
     }
@@ -321,8 +322,8 @@ export default function MockInterview() {
       setAnswers([])
       setQIndex(0)
       setStep('question')
-    } catch {
-      setError('Failed to start interview. Please try again.')
+    } catch (err) {
+      setError(aiErrorMessage(err, 'Failed to start interview. Please try again.'))
     } finally {
       setStarting(false)
     }
@@ -352,9 +353,9 @@ export default function MockInterview() {
       })
       setSummary(res.data)
       setStep('summary')
-    } catch {
+    } catch (err) {
       setSummaryFailed(true)
-      setError('Failed to generate summary. Please try again.')
+      setError(aiErrorMessage(err, 'Failed to generate summary. Please try again.'))
     } finally {
       setSummarising(false)
     }
