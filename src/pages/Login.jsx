@@ -1,3 +1,4 @@
+import { AuthProtectionError } from '../api/authEncryption'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContextValue'
@@ -5,6 +6,7 @@ import { login as loginApi } from '../api/auth'
 import { m as motion } from 'framer-motion'
 
 function parseError(err) {
+  if (err instanceof AuthProtectionError) return { message: err.message, field: null }
   if (!err.response) {
     return { message: 'Cannot connect to server. Check your internet connection.', field: null }
   }
@@ -43,6 +45,7 @@ export default function Login() {
     setError('')
     setFieldError(null)
     setLoading(true)
+    setForm(current => ({ ...current, password: '' }))
     try {
       const res = await loginApi(form)
       login(res.data.token, res.data.user)
