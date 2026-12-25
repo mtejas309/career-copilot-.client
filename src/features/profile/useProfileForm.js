@@ -20,8 +20,9 @@ export function useProfileForm() {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
-    getProfile()
+    getProfile(controller.signal)
       .then((res) => {
         if (!active) return
         const d = res.data || {}
@@ -37,7 +38,10 @@ export function useProfileForm() {
       })
       .catch(() => { if (active) setError('Unable to load profile. Refresh to try again.') })
       .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [user])
 
   const handleChange = (e) => {

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  optimizeDeps: { include: ['react-markdown'] },
+  optimizeDeps: { include: ['react-markdown', '@tanstack/react-query'] },
   build: {
     rollupOptions: {
       output: {

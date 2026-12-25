@@ -53,7 +53,9 @@ export function useAuthForm(register) {
     try {
       const res = await (register ? signup : signIn)(form)
       login(res.data.token, res.data.user)
-      navigate(state?.from?.startsWith('/dashboard/') ? state.from : '/dashboard', { replace: true })
+      const from = state?.from
+      const protectedPath = typeof from === 'string' && /^\/dashboard(?:[/?#]|$)/.test(from)
+      navigate(protectedPath ? from : '/dashboard', { replace: true })
     } catch (err) {
       const { message, field } = parseError(err)
       setError(message)

@@ -1,18 +1,43 @@
-import { QueryClient } from '@tanstack/react-query'
+import { queries } from './queryClient.js'
 import api from './axios.js'
 
-export const queries = new QueryClient({
-  defaultOptions: {
-    queries: { retry: false, refetchOnWindowFocus: false, staleTime: 30000, networkMode: 'always' },
-  },
-})
+export { queries }
 
-// Keep the existing Axios response contract for form and history consumers.
-export function readResource(url, staleTime = 0) {
-  return queries.fetchQuery({
-    queryKey: [url], staleTime,
+// Scope each group of readers to its actual query, including across session changes.
+const readers = new WeakMap()
+
+export async function readResource(url, owner) {
+  owner?.throwIfAborted()
+  const queryKey = [url]
+  const pending = queries.fetchQuery({
+    queryKey,
     queryFn: async ({ signal }) => ({ data: (await api.get(url, { signal })).data }),
   })
+  const query = queries.getQueryCache().find({ queryKey, exact: true })
+  const group = readers.get(query) ?? new Set()
+  readers.set(query, group)
+  const reader = Symbol()
+  group.add(reader)
+
+  function release() {
+    group.delete(reader)
+    // Strict Mode can immediately remount a consumer of the same in-flight read.
+    queueMicrotask(() => {
+      if (!group.size && query.getObserversCount() === 0 && query.state.fetchStatus === 'fetching') {
+        queries.cancelQueries({ predicate: candidate => candidate === query })
+      }
+    })
+  }
+
+  owner?.addEventListener('abort', release, { once: true })
+  try {
+    const result = await pending
+    owner?.throwIfAborted()
+    return result
+  } finally {
+    owner?.removeEventListener('abort', release)
+    group.delete(reader)
+  }
 }
 
 export function afterWrite(response) {
