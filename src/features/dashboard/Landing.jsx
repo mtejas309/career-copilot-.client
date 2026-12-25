@@ -5,8 +5,8 @@ import { useMotion } from '../../hooks/useMotion'
 const coreFeatures = [
   { icon: '📄', title: 'Resume Analysis', desc: 'AI extracts your skills, spots gaps, and gives actionable recommendations in seconds.' },
   { icon: '🗺️', title: 'Personalized Roadmap', desc: 'Get a custom weekly learning plan built around your exact career goal and current skill set.' },
-  { icon: '💬', title: 'AI Career Mentor', desc: 'Chat with a mentor that remembers your profile, roadmap, and every conversation.' },
-  { icon: '👤', title: 'Smart Profile', desc: 'Everything — skills, interests, goals, study hours — feeds every AI feature automatically.' },
+  { icon: '💬', title: 'AI Career Mentor', desc: 'Ask questions about your profile, roadmap and recent conversations.' },
+  { icon: '👤', title: 'Smart Profile', desc: 'Keep your skills, interests, target role and weekly study time in one place.' },
 ]
 
 const agentFeatures = [
@@ -14,7 +14,7 @@ const agentFeatures = [
     icon: '🎯',
     badge: 'Agent',
     title: 'Job Readiness Score',
-    desc: 'See a real-time readiness score (0–100), the exact roles you can apply for today, and the top 3 actions to close the gap.',
+    desc: 'Review your estimated readiness, suggested roles and skills to strengthen.',
   },
   {
     icon: '📅',
@@ -26,7 +26,7 @@ const agentFeatures = [
     icon: '🗺️',
     badge: 'Agent',
     title: 'Career Path Forecast',
-    desc: 'See which jobs you can land now, in 4 weeks, and in 3 months — with salary growth projections at each stage.',
+    desc: 'Explore potential roles and compare the skills they require.',
   },
   {
     icon: '🎤',
@@ -38,10 +38,10 @@ const agentFeatures = [
 
 const steps = [
   { step: '01', title: 'Create Account', desc: 'Sign up in seconds. No credit card required.' },
-  { step: '02', title: 'Complete Profile + Upload Resume', desc: 'Tell us your goals, skills, and study hours. Drop your resume — AI builds the rest.' },
+  { step: '02', title: 'Complete Profile + Upload Resume', desc: 'Tell us your goals, skills, and study hours. Drop your resume — Review the suggested skills.' },
   { step: '03', title: 'Generate Your Roadmap', desc: 'One click. Get a full personalized learning roadmap with weekly goals and resources.' },
   { step: '04', title: 'Use Your AI Agents Daily', desc: 'Check your study plan every morning, track readiness weekly, practice interviews, chat with your mentor.' },
-  { step: '05', title: 'Apply With Confidence', desc: 'When readiness hits 80%+ and your interview score is strong — you\'re ready.' },
+  { step: '05', title: 'Apply With Confidence', desc: 'Review your progress and compare your skills with the roles you want.' },
 ]
 
 export default function Landing() {
@@ -52,18 +52,18 @@ export default function Landing() {
       {/* Navbar */}
       <motion.nav
         {...fadeIn(0)}
-        className="border-b border-gray-200 dark:border-gray-800 px-6 py-4"
+        className="border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-4"
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-2xl">⚡</span>
-            <span className="font-bold text-xl">CareerCopilot</span>
+            <span className="font-bold text-base sm:text-xl">CareerCopilot</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Link to="/login" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm transition-colors">
               Log in
             </Link>
-            <Link to="/signup" className="bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            <Link to="/signup" className="hidden sm:block bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
               Get Started Free
             </Link>
           </div>
@@ -71,7 +71,7 @@ export default function Landing() {
       </motion.nav>
 
       {/* Hero */}
-      <section className="px-6 py-24 text-center">
+      <section className="bg-linear-to-b from-violet-50 to-white px-5 py-14 text-center dark:from-indigo-950 dark:to-gray-950 sm:py-24">
         <div className="max-w-4xl mx-auto">
           <motion.div
             {...scaleIn(0.05)}
@@ -83,24 +83,23 @@ export default function Landing() {
 
           <motion.h1
             {...fadeUp(0.1, 'hero')}
-            className="text-5xl md:text-7xl font-bold leading-tight mb-6"
+            className="text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight tracking-tight mb-6"
           >
-            Upload resume.
+            Know what to learn.
             <br />
             <motion.span
               {...fadeUp(0.2, 'hero')}
               className="text-violet-600 dark:text-violet-400 inline-block"
             >
-              Get your AI roadmap.
+              Plan your next role.
             </motion.span>
           </motion.h1>
 
           <motion.p
             {...fadeUp(0.25, 'hero')}
-            className="text-gray-600 dark:text-gray-400 text-xl max-w-2xl mx-auto mb-10"
+            className="text-gray-600 dark:text-gray-400 text-lg leading-relaxed max-w-2xl mx-auto mb-10"
           >
-            CareerCopilot analyzes your resume, builds a personalized roadmap, and runs AI agents that
-            score your readiness, plan your day, and prep you for interviews — all in one place.
+            Turn your resume into a weekly learning plan. Find gaps in your skills, practice interview questions and track each goal as you go.
           </motion.p>
 
           <motion.div
@@ -114,8 +113,8 @@ export default function Landing() {
               Log in
             </Link>
           </motion.div>
-          <motion.p {...fadeUp(0.38, 'hero')} className="text-gray-400 dark:text-gray-600 text-sm mt-6">
-            No credit card required · Takes 2 minutes
+          <motion.p {...fadeUp(0.38, 'hero')} className="text-gray-600 dark:text-gray-400 text-sm mt-6">
+            <a href="#how-it-works" className="font-medium text-violet-700 underline underline-offset-4 dark:text-violet-300">See how it works</a>
           </motion.p>
         </div>
       </section>
@@ -124,7 +123,7 @@ export default function Landing() {
       <section className="px-6 py-20 bg-gray-50 dark:bg-gray-900/50">
         <div className="max-w-6xl mx-auto">
           <motion.div {...fadeUp(0, 'core')} className="text-center mb-14" viewport={{ once: true }}>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Everything you need to accelerate your career</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">From your first upload to a weekly plan</h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg">Powered by AI. Built around your goals.</p>
           </motion.div>
 
@@ -188,9 +187,9 @@ export default function Landing() {
                 whileHover={reduced ? {} : { y: -4, transition: springs.card }}
                 className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 hover:border-violet-300 dark:hover:border-violet-700 rounded-2xl p-6 transition-colors flex gap-5"
               >
-                <div className="text-4xl shrink-0">{f.icon}</div>
+                <div className="text-2xl sm:text-4xl shrink-0">{f.icon}</div>
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
                     <h3 className="font-semibold text-lg">{f.title}</h3>
                     <span className="text-xs bg-violet-100 dark:bg-violet-900 border border-violet-200 dark:border-violet-700 text-violet-700 dark:text-violet-300 px-2 py-0.5 rounded-full font-medium">
                       {f.badge}
@@ -205,7 +204,7 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="px-6 py-20 bg-gray-50 dark:bg-gray-900/50">
+      <section id="how-it-works" className="px-6 py-20 bg-gray-50 dark:bg-gray-900/50">
         <div className="max-w-4xl mx-auto">
           <motion.div {...fadeUp(0, 'steps')} className="text-center mb-14" viewport={{ once: true }}>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">How it works</h2>
@@ -243,8 +242,8 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      <footer className="border-t border-gray-200 dark:border-gray-800 px-6 py-8 text-center text-gray-500 dark:text-gray-600 text-sm">
-        <p>© 2025 CareerCopilot. Built to help you grow.</p>
+      <footer className="border-t border-gray-200 dark:border-gray-800 px-6 py-8 text-center text-gray-600 dark:text-gray-400 text-sm">
+        <p>© {new Date().getFullYear()} CareerCopilot</p>
       </footer>
     </div>
   )

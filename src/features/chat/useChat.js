@@ -29,7 +29,7 @@ export function useChat(documents = []) {
   }, [])
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    bottomRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }, [messages, loading])
 
   const handleSend = async (text) => {
@@ -54,12 +54,20 @@ export function useChat(documents = []) {
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: aiErrorMessage(err, 'Something went wrong. Try again.'), id: tempId + '-error' },
+        { role: 'assistant', content: aiErrorMessage(err, 'Something went wrong. Try again.'), id: tempId + '-error', failed: true },
       ])
     } finally {
       setLoading(false)
       textareaRef.current?.focus()
     }
+  }
+
+  function retryLast() {
+    if (busy || !messages.at(-1)?.failed) return
+    const question = messages.at(-2)?.content
+    if (!question) return
+    setMessages(previous => previous.slice(0, -2))
+    handleSend(question)
   }
 
   const handleClear = async () => {
@@ -85,7 +93,7 @@ export function useChat(documents = []) {
 
   return {
     messages, input, setInput, loading, busy, historyLoaded, historyError,
-    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown,
+    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast,
     isEmpty: historyLoaded && !historyError && messages.length === 0,
   }
 }

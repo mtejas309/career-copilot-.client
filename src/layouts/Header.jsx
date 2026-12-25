@@ -1,5 +1,5 @@
 import MobileMenu from './MobileMenu'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/authContextValue'
 import { useTheme } from '../context/themeContextValue'
 import { Sun, Moon } from 'lucide-react'
@@ -12,7 +12,7 @@ const PAGE_META = {
   '/dashboard/career-path': { title: 'Career Path' },
   '/dashboard/interview': { title: 'Mock Interview' },
   '/dashboard/job-readiness': { title: 'Job Readiness' },
-  '/dashboard':         { title: 'Dashboard',       subtitle: 'Welcome back' },
+  '/dashboard':         { title: 'Dashboard',       subtitle: 'Your learning workspace' },
   '/dashboard/resume':  { title: 'Resume Analysis', subtitle: 'AI-powered insights from your resume' },
   '/dashboard/roadmap': { title: 'Career Roadmap',  subtitle: 'Your personalized weekly learning plan' },
   '/dashboard/chat':    { title: 'AI Mentor',        subtitle: 'Ask about your skills, goals and next steps' },
@@ -58,17 +58,17 @@ export default function Header({ mobile }) {
           {isDark ? <Sun size={16} /> : <Moon size={16} />}
         </motion.button>
 
-        <div className="flex items-center gap-2.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2">
+        <Link to="/dashboard/profile" aria-label="Open profile" className="flex items-center gap-2.5 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2">
           <div className="w-7 h-7 bg-linear-to-br from-violet-600 to-purple-700 rounded-lg flex items-center justify-center">
             <span className="text-white text-xs font-bold">{initials}</span>
           </div>
           <div className="hidden sm:block">
-            <p className="text-gray-900 dark:text-white text-sm font-medium leading-none">{user?.name}</p>
+            <p className="text-gray-900 dark:text-white max-w-32 truncate text-sm font-medium leading-none">{user?.name}</p>
             {user?.role === 'admin' && (
               <p className="text-violet-600 dark:text-violet-400 text-xs mt-0.5">Admin</p>
             )}
           </div>
-        </div>
+        </Link>
       </div>
     </motion.header>
   )

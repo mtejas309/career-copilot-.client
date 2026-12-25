@@ -46,6 +46,11 @@ export function useAuthForm(register) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (loading) return
+    if (register && new TextEncoder().encode(form.password).length > 72) {
+      setFieldError('password')
+      setError('Use a password of at most 72 UTF-8 bytes.')
+      return
+    }
     setError('')
     setFieldError(null)
     setLoading(true)

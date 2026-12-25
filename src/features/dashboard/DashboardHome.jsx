@@ -1,177 +1,99 @@
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { ArrowUpRight, ArrowRight, CalendarDays, FileText, Map, MessageSquare, Mic, Target, TrendingUp, User } from 'lucide-react'
 import { useAuth } from '../../context/authContextValue'
-import { m as motion } from 'framer-motion'
-import { useMotion } from '../../hooks/useMotion'
+import api from '../../api/axios'
+import { endpoints } from '../../api/endpoints'
+import { goalProgress, nextStep } from './progress'
 
-const cards = [
-  {
-    to: '/dashboard/resume',
-    icon: '📄',
-    label: 'Resume Analysis',
-    desc: 'Upload your resume and get AI-powered insights on skills, gaps, and career recommendations.',
-    cta: 'Analyze Resume',
-    color: 'border-blue-200 dark:border-blue-800 hover:border-blue-400 dark:hover:border-blue-600',
-    badge: null,
-  },
-  {
-    to: '/dashboard/roadmap',
-    icon: '🗺️',
-    label: 'Career Roadmap',
-    desc: 'View your personalized learning roadmap with weekly goals, resources, and projects.',
-    cta: 'View Roadmap',
-    color: 'border-violet-200 dark:border-violet-800 hover:border-violet-400 dark:hover:border-violet-600',
-    badge: null,
-  },
-  {
-    to: '/dashboard/chat',
-    icon: '💬',
-    label: 'AI Career Mentor',
-    desc: 'Chat with your AI mentor who knows your goals, progress, and career history.',
-    cta: 'Open Chat',
-    color: 'border-green-200 dark:border-green-800 hover:border-green-400 dark:hover:border-green-600',
-    badge: 'AI',
-  },
-  {
-    to: '/dashboard/profile',
-    icon: '👤',
-    label: 'My Profile',
-    desc: 'Update your skills, career goals, salary expectations, and study hours.',
-    cta: 'Edit Profile',
-    color: 'border-orange-200 dark:border-orange-800 hover:border-orange-400 dark:hover:border-orange-600',
-    badge: null,
-  },
+const tools = [
+  ['resume', FileText, 'Resume Analysis', 'Review skills, gaps and recommendations.'],
+  ['roadmap', Map, 'Career Roadmap', 'Track weekly goals and learning resources.'],
+  ['chat', MessageSquare, 'AI Career Mentor', 'Talk through your next career decision.'],
+  ['profile', User, 'My Profile', 'Set your target role and study hours.'],
+]
+const agents = [
+  ['job-readiness', Target, 'Job Readiness', 'Review roles and skills to prioritize.'],
+  ['daily-plan', CalendarDays, 'Daily Study Plan', 'Organize today’s learning into time blocks.'],
+  ['career-path', TrendingUp, 'Career Path', 'Explore roles and longer-term options.'],
+  ['interview', Mic, 'Mock Interview', 'Practice questions and review feedback.'],
 ]
 
-const agentCards = [
-  {
-    to: '/dashboard/job-readiness',
-    icon: '🎯',
-    label: 'Job Readiness',
-    desc: 'See your readiness score, skill gaps, and the exact roles you can apply for right now.',
-    cta: 'Check Readiness',
-    color: 'border-green-200 dark:border-green-800 hover:border-green-400 dark:hover:border-green-600',
-    badge: 'Agent',
-  },
-  {
-    to: '/dashboard/daily-plan',
-    icon: '📅',
-    label: 'Daily Study Plan',
-    desc: "Get today's personalised study schedule with time blocks, resources, and a focus goal.",
-    cta: 'View Today\'s Plan',
-    color: 'border-blue-200 dark:border-blue-800 hover:border-blue-400 dark:hover:border-blue-600',
-    badge: 'Agent',
-  },
-  {
-    to: '/dashboard/career-path',
-    icon: '🗺️',
-    label: 'Career Path',
-    desc: 'Explore roles available now, in 4 weeks, and in 3 months — with salary growth projections.',
-    cta: 'Explore Path',
-    color: 'border-violet-200 dark:border-violet-800 hover:border-violet-400 dark:hover:border-violet-600',
-    badge: 'Agent',
-  },
-  {
-    to: '/dashboard/interview',
-    icon: '🎤',
-    label: 'Mock Interview',
-    desc: 'Practice with 5 AI-generated questions tailored to your role. Get scored and get feedback.',
-    cta: 'Start Interview',
-    color: 'border-orange-200 dark:border-orange-800 hover:border-orange-400 dark:hover:border-orange-600',
-    badge: 'Agent',
-  },
-]
-
-function CardItem({ card, springs, reduced, agentBadge }) {
+function ToolGrid({ title, items }) {
   return (
-    <motion.div
-      variants={{
-        initial: { opacity: reduced ? 1 : 0, y: reduced ? 0 : 20 },
-        animate: { opacity: 1, y: 0, transition: springs.card },
-      }}
-      whileHover={reduced ? {} : { y: -4, transition: springs.card }}
-      whileTap={reduced ? {} : { scale: 0.98 }}
-    >
-      <Link
-        to={card.to}
-        className={`bg-white dark:bg-gray-900 border ${card.color} rounded-2xl p-6 transition-colors group block`}
-      >
-        <div className="flex items-start justify-between mb-4">
-          <span className="text-4xl">{card.icon}</span>
-          {card.badge && (
-            <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-              agentBadge
-                ? 'bg-violet-100 dark:bg-violet-900 text-violet-700 dark:text-violet-300'
-                : 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300'
-            }`}>
-              {card.badge}
+    <section>
+      <h2 className="mb-3 text-lg font-semibold tracking-tight">{title}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {items.map(([path, Icon, name, description]) => (
+          <Link key={path} to={'/dashboard/' + path} className="surface group flex items-start gap-3 p-4 transition-colors hover:border-violet-400">
+            <span className="rounded-xl bg-violet-50 p-2.5 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <Icon aria-hidden="true" size={19} />
             </span>
-          )}
+            <div className="flex-1">
+              <h3 className="font-semibold">{name}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{description}</p>
+            </div>
+            <ArrowUpRight aria-hidden="true" className="text-gray-400 group-hover:text-violet-500" size={17} />
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function useSaved(url, enabled = true) {
+  return useQuery({
+    queryKey: [url], enabled,
+    queryFn: async ({ signal }) => ({ data: (await api.get(url, { signal })).data }),
+    select: result => result.data,
+  })
+}
+
+function NextStep() {
+  const plan = useSaved(endpoints.roadmap)
+  const progress = goalProgress(plan.data)
+  const resume = useSaved(endpoints.resumeAnalysis, (plan.isSuccess || plan.error?.response?.status === 404) && !progress.total)
+  const failed = (progress.total ? [plan] : [plan, resume]).filter(q => q.isError && q.error.response?.status !== 404)
+  if (failed.length) return (
+    <div className="surface p-5" role="alert">
+      Unable to load saved progress. <button className="underline" onClick={() => failed.forEach(q => q.refetch())}>Try again</button>
+    </div>
+  )
+  if (plan.isPending || (!progress.total && resume.isPending)) {
+    return <div role="status" className="surface p-6">Loading saved progress…</div>
+  }
+  const [heading, detail, path, action] = nextStep(plan.data, resume.data)
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-linear-to-br from-violet-800 via-violet-700 to-indigo-800 p-6 text-white sm:p-8">
+      <div className="min-w-0 flex-1 basis-60">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet-200">Next step</p>
+        <h2 className="text-2xl font-semibold tracking-tight">{heading}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-violet-100">{detail}</p>
+        <Link to={'/dashboard/' + path} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-violet-800 hover:bg-violet-50">
+          {action} <ArrowRight size={16} />
+        </Link>
+      </div>
+      {progress.total > 0 && (
+        <div className="text-center">
+          <div className="mx-auto grid size-24 place-items-center rounded-full p-2"
+            style={{ background: 'conic-gradient(white ' + progress.percent + '%, #ffffff33 0)' }}>
+            <span className="grid size-full place-items-center rounded-full bg-indigo-800 text-xl font-bold">{progress.percent}%</span>
+          </div>
+          <p className="mt-2 text-xs">{progress.done} of {progress.total} goals complete</p>
         </div>
-        <h2 className="text-gray-900 dark:text-white font-semibold text-lg mb-2">{card.label}</h2>
-        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">{card.desc}</p>
-        <span className="text-violet-600 dark:text-violet-400 group-hover:text-violet-700 dark:group-hover:text-violet-300 text-sm font-medium transition-colors">
-          {card.cta} →
-        </span>
-      </Link>
-    </motion.div>
+      )}
+    </section>
   )
 }
 
 export default function DashboardHome() {
   const { user } = useAuth()
-  const { fadeUp, slideIn, springs, reduced } = useMotion()
-  const firstName = user?.name?.split(' ')[0] || 'there'
-
   return (
-    <div className="p-4 sm:p-8">
-      <motion.div {...fadeUp(0, 'header')} className="mb-8">
-        <p className="text-gray-600 dark:text-gray-400">
-          Hey {firstName} 👋 — your AI career copilot is ready. Here&apos;s what you can do today.
-        </p>
-      </motion.div>
-
-      <motion.div
-        {...slideIn('left', 0.08)}
-        className="bg-violet-50 dark:bg-violet-950 border border-violet-200 dark:border-violet-800 rounded-2xl p-5 mb-10 flex items-start gap-4"
-      >
-        <span className="text-2xl shrink-0">⚡</span>
-        <div>
-          <p className="text-violet-700 dark:text-violet-200 font-medium">Get started: Upload your resume</p>
-          <p className="text-violet-500 dark:text-violet-400 text-sm mt-1">
-            Review your resume analysis, complete your profile, then generate a roadmap for your target role.
-          </p>
-          <Link to="/dashboard/resume" className="inline-block mt-3 text-violet-600 dark:text-violet-300 hover:text-violet-800 dark:hover:text-white text-sm font-medium underline underline-offset-2 transition-colors">
-            Upload resume →
-          </Link>
-        </div>
-      </motion.div>
-
-      <motion.div
-        variants={{ animate: reduced ? {} : { transition: { staggerChildren: 0.09, delayChildren: 0.12 } } }}
-        initial="initial"
-        animate="animate"
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-      >
-        {cards.map((card) => (
-          <CardItem key={card.to} card={card} springs={springs} reduced={reduced} />
-        ))}
-      </motion.div>
-
-      <motion.div {...fadeUp(0.2, 'agents-header')} className="mt-12 mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">AI Agents</h2>
-        <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Autonomous tools that analyse your profile and give you actionable insights.</p>
-      </motion.div>
-
-      <motion.div
-        variants={{ animate: reduced ? {} : { transition: { staggerChildren: 0.09, delayChildren: 0.24 } } }}
-        initial="initial"
-        animate="animate"
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-      >
-        {agentCards.map((card) => (
-          <CardItem key={card.to} card={card} springs={springs} reduced={reduced} agentBadge />
-        ))}
-      </motion.div>
+    <div className="mx-auto max-w-5xl space-y-7 p-4 sm:p-8">
+      <p className="text-2xl font-bold tracking-tight">Welcome back, {user?.name?.split(' ')[0] || 'there'}</p>
+      <NextStep />
+      <ToolGrid title="Career tools" items={tools} />
+      <ToolGrid title="AI Agents" items={agents} />
     </div>
   )
 }

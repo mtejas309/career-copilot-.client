@@ -6,9 +6,9 @@ import ProviderBadge from '../../shared/ui/ProviderBadge'
 import { useAsync } from '../../hooks/useAsync'
 
 const typeStyles = {
-  learn:    { badge: 'bg-blue-900/40 border-blue-700 text-blue-300',   dot: 'bg-blue-500',   line: 'border-blue-800' },
-  practice: { badge: 'bg-violet-900/40 border-violet-700 text-violet-300', dot: 'bg-violet-500', line: 'border-violet-800' },
-  review:   { badge: 'bg-orange-900/40 border-orange-700 text-orange-300', dot: 'bg-orange-500', line: 'border-orange-800' },
+  learn:    { badge: 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/40 dark:border-blue-700 dark:text-blue-300',   dot: 'bg-blue-500',   line: 'border-blue-800' },
+  practice: { badge: 'bg-violet-50 border-violet-200 text-violet-800 dark:bg-violet-900/40 dark:border-violet-700 dark:text-violet-300', dot: 'bg-violet-500', line: 'border-violet-800' },
+  review:   { badge: 'bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-900/40 dark:border-orange-700 dark:text-orange-300', dot: 'bg-orange-500', line: 'border-orange-800' },
 }
 
 function TypeBadge({ type }) {
@@ -34,11 +34,11 @@ function TimeBlock({ block, index, total }) {
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: index * 0.08 }}
-        className="flex-1 pb-6"
+        className="min-w-0 flex-1 pb-6"
       >
         <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 space-y-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-xs text-gray-400 font-mono">{block.time}</span>
+            <span className="text-xs text-gray-600 dark:text-gray-300 font-mono">{block.time}</span>
             <TypeBadge type={block.type} />
           </div>
           <p className="text-gray-900 dark:text-white font-semibold text-sm">{block.topic}</p>
@@ -50,7 +50,7 @@ function TimeBlock({ block, index, total }) {
                 href={block.resource.startsWith('http') ? block.resource : `https://${block.resource}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-violet-400 hover:text-violet-300 underline underline-offset-2 break-all"
+                className="text-violet-700 dark:text-violet-300 hover:opacity-80 underline underline-offset-2 break-all"
               >
                 {block.resource}
               </a>
@@ -106,7 +106,9 @@ export default function DailyStudyPlan() {
         transition={{ delay: 0.12 }}
         className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6"
       >
-        <h3 className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide mb-5">Schedule</h3>
+        <h3 className="mb-5 text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-300">
+          Schedule · {data.blocks.length} {data.blocks.length === 1 ? 'session' : 'sessions'}
+        </h3>
         {data.blocks.map((block, i) => (
           <TimeBlock key={i} block={block} index={i} total={data.blocks.length} />
         ))}
