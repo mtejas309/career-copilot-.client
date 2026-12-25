@@ -14,8 +14,9 @@ export function useAdminUsers() {
   const [actionLoading, setActionLoading] = useState(null)
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
-    Promise.all([getStats(), getUsers()])
+    Promise.all([getStats(controller.signal), getUsers(controller.signal)])
       .then(([sRes, uRes]) => {
         if (!active) return
         setStats(sRes.data)
@@ -23,7 +24,10 @@ export function useAdminUsers() {
       })
       .catch(() => { if (active) setError('Unable to load users. Refresh to try again.') })
       .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [])
 
   const handleViewUser = async (id) => {
