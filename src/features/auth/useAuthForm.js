@@ -1,6 +1,6 @@
 import { AuthProtectionError } from '../../api/authEncryption'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/authContextValue'
 import { signup, login as signIn } from '../../api/auth'
 
@@ -29,6 +29,7 @@ function parseError(err) {
 
 export function useAuthForm(register) {
   const { login } = useAuth()
+  const { state } = useLocation()
   const navigate = useNavigate()
 
   const [form, setForm] = useState(register ? { name: '', email: '', password: '' } : { email: '', password: '' })
@@ -52,7 +53,7 @@ export function useAuthForm(register) {
     try {
       const res = await (register ? signup : signIn)(form)
       login(res.data.token, res.data.user)
-      navigate('/dashboard')
+      navigate(state?.from?.startsWith('/dashboard/') ? state.from : '/dashboard', { replace: true })
     } catch (err) {
       const { message, field } = parseError(err)
       setError(message)

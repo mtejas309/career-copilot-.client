@@ -1,3 +1,5 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queries } from './api/query'
 import ErrorBoundary from './shared/ui/ErrorBoundary'
 import ToastProvider from './shared/ui/ToastProvider'
 import { LoadingState } from './shared/ui/Feedback'
@@ -88,13 +90,15 @@ export default function App() {
   return (
     <LazyMotion features={domAnimation} strict>
       <ThemeProvider>
-        <AuthProvider>
+        <QueryClientProvider client={queries}>
+          <AuthProvider>
           <BrowserRouter>
             <ToastProvider>
               <AnimatedRoutes />
             </ToastProvider>
           </BrowserRouter>
-        </AuthProvider>
+          </AuthProvider>
+        </QueryClientProvider>
       </ThemeProvider>
     </LazyMotion>
   )
