@@ -1,3 +1,4 @@
+import { apiMessage } from '../../api/errors'
 import { useState, useEffect } from 'react'
 import { getRoadmap, generateRoadmap, updateGoalStatus } from '../../api/roadmap'
 import { m as motion } from 'framer-motion'
@@ -78,13 +79,22 @@ export default function Roadmap() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    getRoadmap()
+    const controller = new AbortController()
+    let active = true
+    getRoadmap(controller.signal)
       .then((res) => {
+        if (!active) return
         setRoadmap(res.data)
         setProvider(res.data?.provider || null)
       })
-      .catch(() => setRoadmap(null))
-      .finally(() => setLoading(false))
+      .catch(err => {
+        if (active && err.response?.status !== 404) setError(apiMessage(err, 'Unable to load your roadmap.'))
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [])
 
   const handleGenerate = async () => {

@@ -16,8 +16,9 @@ export default function ResumeAnalysis() {
   const fileRef = useRef()
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
-    getResumeAnalysis().then(({ data }) => {
+    getResumeAnalysis(controller.signal).then(({ data }) => {
       if (!active) return
       setAnalysis(data.analysisJson)
       setProvider(data.provider || null)
@@ -25,7 +26,10 @@ export default function ResumeAnalysis() {
     }).catch(err => {
       if (active && err.response?.status !== 404) setError('Unable to load saved resume. Refresh to try again.')
     }).finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [])
 
   const retryAnalysis = async () => {

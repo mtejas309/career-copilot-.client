@@ -15,12 +15,16 @@ export function useChat() {
   const textareaRef = useRef()
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
-    getChatHistory()
+    getChatHistory(controller.signal)
       .then(({ data }) => { if (active) setMessages(data || []) })
       .catch(() => { if (active) setHistoryError('Unable to load chat history. Refresh to try again.') })
       .finally(() => { if (active) setHistoryLoaded(true) })
-    return () => { active = false }
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [])
 
   useEffect(() => {

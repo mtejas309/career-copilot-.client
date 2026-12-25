@@ -7,6 +7,6 @@ export const uploadResume = (formData) =>
     headers: { 'Content-Type': 'multipart/form-data' },
   }).then(afterWrite)
 
-export const getResumeAnalysis = () => readResource(endpoints.resumeAnalysis)
+export const getResumeAnalysis = signal => readResource(endpoints.resumeAnalysis, signal)
 
 export const retryResumeAnalysis = () => api.post(endpoints.resumeRetry).then(afterWrite)

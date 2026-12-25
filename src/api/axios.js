@@ -1,3 +1,4 @@
+import { queries } from './queryClient.js'
 import { endpoints } from './endpoints.js'
 import axios from 'axios'
 
@@ -24,7 +25,10 @@ api.interceptors.response.use(
       ![endpoints.authLogin, endpoints.authSignup].includes(err.config?.url)
     ) {
       localStorage.removeItem('token')
-      window.location.replace('/login')
+      queries.clear()
+      // Let the route guard preserve the requested page when the expired session is gone.
+      if (window.location.pathname.startsWith('/dashboard')) window.location.reload()
+      else window.location.replace('/login')
     }
     return Promise.reject(err)
   }
