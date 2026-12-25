@@ -13,9 +13,9 @@ function CircleProgress({ score }) {
   const color = score >= 75 ? '#22c55e' : score >= 50 ? '#eab308' : '#ef4444'
 
   return (
-    <div className="relative w-36 h-36 flex items-center justify-center">
+    <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
       <svg className="absolute inset-0 -rotate-90" width="144" height="144">
-        <circle cx="72" cy="72" r={r} stroke="#1f2937" strokeWidth="10" fill="none" />
+        <circle cx="72" cy="72" r={r} stroke="currentColor" className="text-gray-200 dark:text-gray-800" strokeWidth="10" fill="none" />
         <circle
           cx="72" cy="72" r={r}
           stroke={color} strokeWidth="10" fill="none"
@@ -26,8 +26,8 @@ function CircleProgress({ score }) {
         />
       </svg>
       <div className="text-center">
-        <span className="text-4xl font-bold text-white">{score}</span>
-        <span className="block text-xs text-gray-400 mt-0.5">/ 100</span>
+        <span className="text-4xl font-bold text-gray-950 dark:text-white">{score}</span>
+        <span className="block text-xs text-gray-600 dark:text-gray-300 mt-0.5">/ 100</span>
       </div>
     </div>
   )
@@ -35,9 +35,9 @@ function CircleProgress({ score }) {
 
 function VerdictBadge({ verdict }) {
   const map = {
-    'Ready': 'bg-green-900/40 border-green-700 text-green-300',
-    'Almost Ready': 'bg-yellow-900/40 border-yellow-700 text-yellow-300',
-    'Not Ready': 'bg-red-900/40 border-red-700 text-red-300',
+    'Ready': 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/40 dark:border-green-700 dark:text-green-300',
+    'Almost Ready': 'bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-900/40 dark:border-yellow-700 dark:text-yellow-300',
+    'Not Ready': 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/40 dark:border-red-700 dark:text-red-300',
   }
   return (
     <span className={`border text-sm px-3 py-1 rounded-full font-semibold ${map[verdict] ?? map['Not Ready']}`}>
@@ -88,7 +88,7 @@ export default function JobReadiness() {
           <h3 className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide mb-4">Current Skills</h3>
           <div className="flex flex-wrap gap-2">
             {data.currentSkills.map((s) => (
-              <Tag key={s} label={s} colorClass="bg-green-900/40 border-green-700 text-green-300" />
+              <Tag key={s} label={s} colorClass="bg-green-50 border-green-200 text-green-800 dark:bg-green-900/40 dark:border-green-700 dark:text-green-300" />
             ))}
           </div>
         </motion.div>
@@ -102,7 +102,7 @@ export default function JobReadiness() {
           <h3 className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide mb-4">Missing Skills</h3>
           <div className="flex flex-wrap gap-2">
             {data.missingSkills.map((s) => (
-              <Tag key={s} label={s} colorClass="bg-red-900/40 border-red-700 text-red-300" />
+              <Tag key={s} label={s} colorClass="bg-red-50 border-red-200 text-red-800 dark:bg-red-900/40 dark:border-red-700 dark:text-red-300" />
             ))}
           </div>
         </motion.div>
@@ -119,7 +119,7 @@ export default function JobReadiness() {
           <h3 className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide">Roadmap Progress</h3>
           <span className="text-xs text-gray-400">{data.completedGoals} / {data.completedGoals + data.pendingGoals} goals</span>
         </div>
-        <div className="w-full bg-gray-800 rounded-full h-2.5">
+        <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2.5">
           <div
             className="bg-violet-500 h-2.5 rounded-full transition-all duration-700"
             style={{ width: `${data.progressPercentage}%` }}
@@ -138,7 +138,7 @@ export default function JobReadiness() {
         <h3 className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide mb-4">Can Apply For Now</h3>
         <ul className="space-y-2">
           {data.canApplyFor.map((title, i) => (
-            <li key={i} className="flex items-center gap-2 text-green-300 text-sm">
+            <li key={i} className="flex items-center gap-2 text-green-800 dark:text-green-300 text-sm">
               <span className="text-green-400">✓</span> {title}
             </li>
           ))}

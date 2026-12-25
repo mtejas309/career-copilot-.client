@@ -7,6 +7,7 @@ import ProviderBadge from '../../shared/ui/ProviderBadge'
 export default function ResumeAnalysis() {
   const [analysis, setAnalysis] = useState(null)
   const [provider, setProvider] = useState(null)
+  const [transfer, setTransfer] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [retrying, setRetrying] = useState(false)
@@ -53,11 +54,14 @@ export default function ResumeAnalysis() {
     }
     if (file.size > 10 * 1024 * 1024) { setError('Maximum file size is 10 MB.'); return }
     setError('')
+    setTransfer(null)
     setUploading(true)
     try {
       const formData = new FormData()
       formData.append('resume', file)
-      const res = await uploadResume(formData)
+      const res = await uploadResume(formData, ({ progress }) => {
+        if (typeof progress === 'number') setTransfer(Math.floor(progress * 100))
+      })
       setAnalysis(res.data.analysisJson)
       setPendingAnalysis(!res.data.analysisJson)
       setProvider(res.data.provider || null)
@@ -79,7 +83,7 @@ export default function ResumeAnalysis() {
   return (
     <div className="p-4 sm:p-8 max-w-4xl">
       <div className="mb-8">
-        <p className="text-gray-500 dark:text-gray-400">Upload your resume and get AI-powered career insights instantly.</p>
+        <p className="text-gray-500 dark:text-gray-400">Choose a PDF or DOCX file to review your skills and areas to develop.</p>
       </div>
 
       {pendingAnalysis && (
@@ -125,8 +129,8 @@ export default function ResumeAnalysis() {
           {uploading ? (
             <div className="flex flex-col items-center gap-4">
               <div className="w-10 h-10 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-gray-700 dark:text-gray-300 font-medium">Analyzing your resume with AI…</p>
-              <p className="text-gray-400 dark:text-gray-500 text-sm">This may take 15–30 seconds</p>
+              <p role="status" className="font-medium">{transfer === 100 ? 'Analyzing your resume…' : 'Uploading resume…'}</p>
+              {transfer !== null && transfer < 100 && <progress aria-label="Upload progress" max={100} value={transfer} />}
             </div>
           ) : (
             <>
@@ -140,7 +144,7 @@ export default function ResumeAnalysis() {
       )}
 
       {error && (
-        <div className="mt-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 text-sm px-4 py-3 rounded-lg">
+        <div role="alert" className="mt-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 text-sm px-4 py-3 rounded-lg">
           {error}
         </div>
       )}
@@ -165,6 +169,14 @@ export default function ResumeAnalysis() {
             </button>
           </div>
 
+          <dl className="grid grid-cols-3 gap-2 sm:gap-4">
+            {[['Skills found', analysis.skills], ['Skill gaps', analysis.missingSkills], ['Strengths', analysis.strengths]].map(([label, items]) => (
+              <div key={label} className="surface flex flex-col-reverse justify-end gap-1 p-3 sm:p-5">
+                <dt className="text-xs text-gray-600 dark:text-gray-300">{label}</dt>
+                <dd className="text-2xl font-bold tabular-nums text-violet-700 dark:text-violet-300">{Array.isArray(items) ? items.length : '—'}</dd>
+              </div>
+            ))}
+          </dl>
           {analysis.experience && (
             <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6">
               <h3 className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wide mb-3">Experience</h3>

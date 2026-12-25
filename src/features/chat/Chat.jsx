@@ -1,3 +1,4 @@
+import { useToast } from '../../hooks/useToast'
 import { useChat } from './useChat'
 import { useAuth } from '../../context/authContextValue'
 import { m as motion, AnimatePresence } from 'framer-motion'
@@ -5,6 +6,15 @@ import ReactMarkdown from 'react-markdown'
 import ProviderBadge from '../../shared/ui/ProviderBadge'
 
 function Message({ msg }) {
+  const notify = useToast()
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(msg.content)
+      notify('Response copied.')
+    } catch {
+      notify('Unable to copy. Select the text to copy it manually.', 'error')
+    }
+  }
   const isUser = msg.role === 'user'
   return (
     <motion.div
@@ -18,7 +28,7 @@ function Message({ msg }) {
           ⚡
         </div>
       )}
-      <div className="flex flex-col items-start max-w-[75%]">
+      <div className="flex flex-col items-start min-w-0 max-w-[82%] sm:max-w-[75%]">
         <div
           className={`px-4 py-3 rounded-2xl text-sm leading-relaxed w-full ${
             isUser
@@ -29,17 +39,15 @@ function Message({ msg }) {
           {isUser ? (
             msg.content
           ) : (
-            <ReactMarkdown
+            <ReactMarkdown skipHtml disallowedElements={['img']}
               components={{
                 p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
                 strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
                 ul: ({ children }) => <ul className="list-disc list-inside space-y-1 mb-2">{children}</ul>,
                 ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 mb-2">{children}</ol>,
                 li: ({ children }) => <li>{children}</li>,
-                code: ({ inline, children }) =>
-                  inline
-                    ? <code className="bg-gray-200 dark:bg-gray-700 px-1 py-0.5 rounded text-xs font-mono">{children}</code>
-                    : <pre className="bg-gray-200 dark:bg-gray-700 rounded p-2 text-xs font-mono overflow-x-auto my-2"><code>{children}</code></pre>,
+                pre: ({ children }) => <pre className="my-2 overflow-x-auto rounded-lg bg-gray-900 p-3 text-gray-100">{children}</pre>,
+                code: ({ children }) => <code className="font-mono text-xs">{children}</code>,
                 a: ({ href, children }) => (
                   <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:opacity-80">{children}</a>
                 ),
@@ -49,6 +57,7 @@ function Message({ msg }) {
             </ReactMarkdown>
           )}
         </div>
+        {!isUser && !msg.failed && <button onClick={copy} className="mt-1 p-1 text-xs text-violet-700 dark:text-violet-300">Copy response</button>}
         {!isUser && msg.provider && <ProviderBadge provider={msg.provider} />}
       </div>
       {isUser && (
@@ -71,13 +80,13 @@ export default function Chat() {
   const { user } = useAuth()
   const {
     messages, input, setInput, loading, busy, historyLoaded, historyError,
-    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, isEmpty,
+    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast, isEmpty,
   } = useChat()
 
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="border-b border-gray-200 dark:border-gray-800 px-3 sm:px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-950 transition-colors duration-300">
+      <div className="border-b border-gray-200 dark:border-gray-800 px-3 sm:px-3 py-4 sm:px-6 flex items-center justify-between bg-white dark:bg-gray-950 transition-colors duration-300">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 bg-violet-700 rounded-full flex items-center justify-center">
             <span>⚡</span>
@@ -101,7 +110,7 @@ export default function Chat() {
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-6 py-6">
+      <div role="log" aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         {!historyLoaded && (
           <div className="flex justify-center">
             <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
@@ -112,14 +121,14 @@ export default function Chat() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center justify-center h-full text-center"
+            className="flex flex-col items-center justify-center min-h-full text-center"
           >
             <div className="text-5xl mb-4">💬</div>
             <h2 className="text-gray-900 dark:text-white font-semibold text-xl mb-2">
               Hey {user?.name?.split(' ')[0] || 'there'}, I&apos;m your AI Career Mentor
             </h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm max-w-sm mb-8">
-              I know your resume, skills, roadmap, and goals. Ask me anything — I remember our conversations.
+              Ask about a skill, a roadmap goal or how to prepare for your next interview.
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
               {STARTER_PROMPTS.map((p, i) => (
@@ -150,20 +159,25 @@ export default function Chat() {
               ⚡
             </div>
             <div className="bg-gray-100 dark:bg-gray-800 px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1">
-              <span className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+              <span className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
               <span className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
               <span className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
             </div>
           </div>
         )}
 
+        {messages.at(-1)?.failed && !input && (
+          <button disabled={busy} onClick={retryLast} className="mb-3 rounded-lg border border-violet-400 px-3 py-2 text-sm text-violet-700 dark:text-violet-300">
+            Retry last message
+          </button>
+        )}
         <div ref={bottomRef} />
       </div>
 
       {/* Input */}
-      <div className="border-t border-gray-200 dark:border-gray-800 px-6 py-4 bg-white dark:bg-gray-950 transition-colors duration-300">
+      <div className="border-t border-gray-200 dark:border-gray-800 px-3 py-4 sm:px-6 bg-white dark:bg-gray-950 transition-colors duration-300">
         <div className="flex items-end gap-3 max-w-4xl mx-auto">
-          <textarea aria-label="Message your career mentor"
+          <textarea maxLength={10000} aria-label="Message your career mentor"
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -182,7 +196,7 @@ export default function Chat() {
             <span className="text-lg">→</span>
           </button>
         </div>
-        <p className="text-gray-500 dark:text-gray-600 text-xs text-center mt-2">Press Enter to send · Shift+Enter for new line</p>
+        <p className="text-gray-500 dark:text-gray-400 text-xs text-center mt-2">Press Enter to send · Shift+Enter for new line</p>
       </div>
     </div>
   )

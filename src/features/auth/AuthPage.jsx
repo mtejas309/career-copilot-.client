@@ -1,3 +1,4 @@
+import PasswordField from './PasswordField'
 import { Link } from 'react-router-dom'
 import { m as motion } from 'framer-motion'
 import Button from '../../shared/ui/Button'
@@ -13,7 +14,7 @@ export default function AuthPage({ register = false }) {
   })
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-4 transition-colors duration-300">
+    <div className="min-h-dvh bg-linear-to-br from-violet-50 via-white to-indigo-50 dark:from-gray-950 dark:via-gray-950 dark:to-indigo-950 py-8 dark:bg-gray-950 flex items-center justify-center px-4 transition-colors duration-300">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -29,7 +30,7 @@ export default function AuthPage({ register = false }) {
           <p className="text-gray-500 dark:text-gray-400 mt-2">{register ? 'Start your AI-powered career journey' : 'Log in to continue your journey'}</p>
         </div>
 
-        <div className="surface p-8">
+        <div className="surface p-5 shadow-xl shadow-violet-900/5 sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && <ErrorState id="auth-error">{error}</ErrorState>}
             {register && (
@@ -40,9 +41,7 @@ export default function AuthPage({ register = false }) {
                 <Link to="/login" className="text-sm underline">Log in instead →</Link>
               )}
             </FormField>
-            <FormField {...field('password')} label="Password" type="password"
-              placeholder={register ? 'Min. 8 characters' : 'Your password'}
-              minLength={register ? 8 : undefined} autoComplete={register ? 'new-password' : 'current-password'} />
+            <PasswordField key={String(loading)} {...field('password')} register={register} />
             <Button type="submit" busy={loading} className="w-full">
               {loading
                 ? (register ? 'Creating account…' : 'Logging in…')
