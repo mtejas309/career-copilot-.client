@@ -1,9 +1,10 @@
+import WindowedTable from '../../shared/ui/WindowedTable'
 import RoleBadge from './RoleBadge'
 import { useState } from 'react'
 import { useAdminUsers } from './useAdminUsers'
 import { filterUsers } from './filterUsers'
 import DataTable from '../../shared/ui/DataTable'
-import FormField from '../../shared/ui/FormField'
+import SearchField from '../../shared/ui/SearchField'
 import ConfirmDialog from '../../shared/ui/ConfirmDialog'
 import { ErrorState } from '../../shared/ui/Feedback'
 import AdminUserModal from './AdminUserModal'
@@ -28,11 +29,15 @@ function StatCard({ label, value, icon, index }) {
 }
 
 export default function AdminDashboard() {
+  const [continuous, setContinuous] = useState(false)
   const [search, setSearch] = useState('')
   const {
     stats, users, loading, error, selectedUser, setSelectedUser, modalLoading, actionLoading,
     pendingDelete, setPendingDelete, handleViewUser, handleDelete, handleRoleToggle,
   } = useAdminUsers()
+
+  const rows = filterUsers(users, search)
+  const Table = continuous && rows.length > 20 ? WindowedTable : DataTable
 
   if (error) return <div className="p-4 sm:p-8"><ErrorState>{error}</ErrorState></div>
   if (loading) {
@@ -82,14 +87,20 @@ export default function AdminDashboard() {
         </div>
 
         <div className="px-6 py-4">
-          <FormField label="Search users" type="search" value={search} placeholder="Name, email or role"
-            onChange={event => setSearch(event.target.value)} />
+          <SearchField label="Search users" placeholder="Name, email or role"
+            onSearch={setSearch} />
+          {users.length > 20 && (
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={continuous} onChange={event => setContinuous(event.target.checked)} />
+              Continuous scrolling
+            </label>
+          )}
         </div>
-        <DataTable key={search} label="Users" empty="No users found."
+        <Table key={search} label="Users" empty="No users found."
           headers={['User', 'Role', 'Resumes', 'Roadmaps', 'Messages', 'Joined', 'Actions']}
-          rows={filterUsers(users, search)}
-          renderRow={u => (
-            <tr key={u.id} className="border-b border-gray-100 dark:border-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+          rows={rows}
+          renderRow={(u, index) => (
+            <tr aria-rowindex={Table === WindowedTable ? index + 2 : undefined} key={u.id} className="border-b border-gray-100 dark:border-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
               <td className="px-6 py-4">
                 <div>
                   <p className="text-gray-900 dark:text-white font-medium">{u.name}</p>

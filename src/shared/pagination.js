@@ -5,3 +5,10 @@ export function paginate(rows, requested, size) {
   const start = (page - 1) * size
   return { page, count, items: rows.slice(start, start + size) }
 }
+
+// Fixed 80px admin rows, at most six visible rows and four overscan rows on each side.
+export function rowWindow(offset, length) {
+  const start = Math.max(0, Math.min(Math.floor(offset / 80) - 4, length - 14))
+  const end = Math.min(length, start + 14)
+  return { start, end, top: start * 80, bottom: (length - end) * 80 }
+}

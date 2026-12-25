@@ -11,7 +11,7 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('framer-motion')) return 'vendor-motion'
           if (id.includes('lucide-react'))  return 'vendor-icons'
-          if (id.includes('node_modules/react') || id.includes('react-router-dom')) return 'vendor-react'
+          if (/node_modules\/react(?:-dom)?\//.test(id) || id.includes('react-router-dom')) return 'vendor-react'
         },
       },
     },
