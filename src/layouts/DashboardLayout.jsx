@@ -6,7 +6,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { SidebarProvider } from '../context/SidebarContext'
 import { useSidebar } from '../context/sidebarContextValue'
 
-const HIDE_AI_PANEL = ['/dashboard/chat']
+const HIDE_AI_PANEL = ['/dashboard/chat', '/dashboard/workflows']
 
 function Layout() {
   const { collapsed } = useSidebar()

@@ -26,6 +26,7 @@ const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard'))
 const JobReadiness   = lazy(() => import('./features/career/JobReadiness'))
 const DailyStudyPlan = lazy(() => import('./features/learning/DailyStudyPlan'))
 const CareerPath     = lazy(() => import('./features/career/CareerPath'))
+const Workflows = lazy(() => import('./features/agents/Workflows'))
 const Jobs           = lazy(() => import('./features/jobs/Jobs'))
 const MockInterview  = lazy(() => import('./features/interview/MockInterview'))
 
@@ -69,6 +70,7 @@ function AnimatedRoutes() {
           <Route path="resume" element={<PageWrapper><ResumeAnalysis /></PageWrapper>} />
           <Route path="roadmap" element={<PageWrapper><Roadmap /></PageWrapper>} />
           <Route path="chat" element={<PageWrapper><Chat /></PageWrapper>} />
+          <Route path="workflows" element={<PageWrapper><Workflows /></PageWrapper>} />
           <Route path="jobs" element={<PageWrapper><Jobs /></PageWrapper>} />
           <Route path="profile" element={<PageWrapper><Profile /></PageWrapper>} />
           <Route path="job-readiness" element={<PageWrapper><JobReadiness /></PageWrapper>} />

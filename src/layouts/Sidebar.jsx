@@ -6,7 +6,7 @@ import LogoutModal from '../features/auth/LogoutModal'
 import {
   Briefcase, LayoutDashboard, FileText, Map, MessageSquare,
   User, LogOut, Zap, ShieldCheck, ChevronLeft, ChevronRight,
-  Target, CalendarDays, TrendingUp, Mic,
+  Workflow, Target, CalendarDays, TrendingUp, Mic,
 } from 'lucide-react'
 
 const navItems = [
@@ -19,6 +19,7 @@ const navItems = [
 ]
 
 const agentItems = [
+  { to: '/dashboard/workflows', icon: Workflow, label: 'AI Workflows', end: false },
   { to: '/dashboard/job-readiness', icon: Target,       label: 'Job Readiness',    end: false },
   { to: '/dashboard/daily-plan',    icon: CalendarDays, label: 'Daily Study Plan', end: false },
   { to: '/dashboard/career-path',   icon: TrendingUp,   label: 'Career Path',      end: false },

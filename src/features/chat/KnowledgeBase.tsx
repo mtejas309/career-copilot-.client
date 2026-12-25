@@ -9,6 +9,48 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { aiErrorMessage } from '../../api/aiErrorMessage'
 
+type SearchInput = {
+  query: string
+  documentId?: number
+  kind?: string
+  hybrid: boolean
+  topK: number
+}
+type Passage = {
+  documentId: number
+  name: string
+  revision: number
+  position: number
+  content: string
+}
+
+function DocumentInfo({ id }: { id: number }) {
+  const [open, setOpen] = useState(false)
+  const info = useQuery({
+    queryKey: ['/documents', id],
+    enabled: open,
+    staleTime: 0,
+    queryFn: async ({ signal }) =>
+      (await api.get<KnowledgeDocument>('/documents/' + id, { signal })).data,
+    refetchInterval: (q) =>
+      open && ['queued', 'processing'].includes(q.state.data?.status ?? '') ? 3000 : false,
+  })
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer">Document details</summary>
+      {info.isLoading && <p>Loading details...</p>}
+      {info.isError && <button onClick={() => info.refetch()}>Retry details</button>}
+      {info.data && (
+        <p>
+          {info.data.kind.toUpperCase()} &middot; Revision {info.data.revision} &middot;{' '}
+          {info.data._count.chunks} passages &middot; Uploaded{' '}
+          {new Date(info.data.createdAt).toLocaleDateString()}
+        </p>
+      )}
+    </details>
+  )
+}
+
 const key = ['/documents']
 
 export default function KnowledgeBase() {
@@ -29,8 +71,12 @@ export default function KnowledgeBase() {
       (await api.get<ProviderStatus>('/agents/providers', { signal })).data,
   })
   const ask = useMutation({
-    mutationFn: async (query: string) =>
-      (await api.post<DocumentAnswer>('/documents/ask', { query })).data,
+    mutationFn: async (input: SearchInput) =>
+      (await api.post<DocumentAnswer>('/documents/ask', input)).data,
+  })
+  const search = useMutation({
+    mutationFn: async (input: SearchInput) =>
+      (await api.post<Passage[]>('/documents/search', input)).data,
   })
   const change = useMutation({
     mutationFn: async ({ file, id, retry }: DocumentChange) => {
@@ -46,13 +92,14 @@ export default function KnowledgeBase() {
       return api.delete<{ message: string }>('/documents/' + id)
     },
     onSuccess: () => {
+      search.reset()
       ask.reset()
       return cache.invalidateQueries({ queryKey: key })
     },
   })
-  const busy = change.isPending || ask.isPending
+  const busy = change.isPending || ask.isPending || search.isPending
   const status = providers.data
-  const failure = change.error || ask.error
+  const failure = change.error || ask.error || search.error
   const upload = (id: number | null, label: string) => (
     <label>
       {label}
@@ -106,6 +153,7 @@ export default function KnowledgeBase() {
           <p aria-live="polite">
             {d.name} ({d.status})
           </p>
+          <DocumentInfo id={d.id} />
           {upload(d.id, 'Replace ' + d.name)}
           {d.status === 'failed' && (
             <button
@@ -132,7 +180,23 @@ export default function KnowledgeBase() {
         onSubmit={(e) => {
           e.preventDefault()
           const query = String(new FormData(e.currentTarget).get('question') ?? '').trim()
-          if (query && !busy) ask.mutate(query)
+          if (!query || busy) return
+          const data = new FormData(e.currentTarget)
+          const scope = String(data.get('scope') || '')
+          const input = {
+            query,
+            documentId: Number(scope) || undefined,
+            kind: ['pdf', 'docx', 'txt'].includes(scope) ? scope : undefined,
+            hybrid: data.has('hybrid'),
+            topK: Number(data.get('topK')),
+          }
+          const find = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'search'
+          if (status?.embeddingsEnabled === false || (!find && status?.chatEnabled === false))
+            return
+          ask.reset()
+          search.reset()
+          if (find) search.mutate(input)
+          else ask.mutate(input)
         }}
       >
         <input
@@ -143,6 +207,41 @@ export default function KnowledgeBase() {
           aria-label="Document question"
           placeholder="Ask about your documents"
         />
+        <label className="block mt-2">
+          Search within
+          <select className="field-input" name="scope">
+            <option value="">All ready documents</option>
+            {['pdf', 'docx', 'txt'].map((k) => (
+              <option key={k} value={k}>
+                {k.toUpperCase()} files
+              </option>
+            ))}
+            {docs.data
+              ?.filter((d) => d.status === 'ready')
+              .map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-3 my-2">
+          <label>
+            Passages{' '}
+            <input
+              className="w-14 rounded border p-1"
+              name="topK"
+              type="number"
+              required
+              min={1}
+              max={10}
+              defaultValue={5}
+            />
+          </label>
+          <label>
+            <input type="checkbox" name="hybrid" /> Include keyword ranking
+          </label>
+        </div>
         <button
           className="mt-2 font-semibold underline disabled:opacity-50"
           disabled={
@@ -154,14 +253,43 @@ export default function KnowledgeBase() {
         >
           Ask documents
         </button>
+        <button
+          type="submit"
+          value="search"
+          className="ml-4 font-semibold underline disabled:opacity-50"
+          disabled={
+            busy ||
+            !docs.data?.some((d) => d.status === 'ready') ||
+            status?.embeddingsEnabled === false
+          }
+        >
+          Search passages
+        </button>
       </form>
       {busy && <p role="status">Working...</p>}
       {failure && (
         <p role="alert">{aiErrorMessage(failure, 'Document request failed. Please try again.')}</p>
       )}
+      {search.data && (
+        <section aria-live="polite" className="space-y-2 break-words">
+          <strong>
+            {search.data.length
+              ? 'Passages for ' + search.variables.query
+              : 'No matching passages found.'}
+          </strong>
+          {search.data.map((s) => (
+            <blockquote className="border-l-2 pl-2" key={s.documentId + '-' + s.position}>
+              <p className="font-medium">
+                {s.name} (revision {s.revision}, chunk {s.position})
+              </p>
+              <p className="whitespace-pre-wrap">{s.content}</p>
+            </blockquote>
+          ))}
+        </section>
+      )}
       {ask.data && (
         <article aria-live="polite" className="space-y-2 whitespace-pre-wrap break-words">
-          <strong>{ask.variables}</strong>
+          <strong>{ask.variables.query}</strong>
           <p>{ask.data.answer}</p>
           {ask.data.sources.map((s, i) => (
             <blockquote className="border-l-2 pl-2" key={i}>

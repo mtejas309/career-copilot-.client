@@ -53,6 +53,14 @@ Local Phase 4 to Phase 5 comparison
 
 Dashboard chat has two document workflows. Knowledge base uploads PDF, DOCX or TXT to /documents, polls queued and processing metadata, and supports replacement, retry and deletion. Questions use /documents/ask and display returned quotes with revision and chunk identifiers. Provider configuration comes from /agents/providers and does not guarantee upstream availability. The separate local reference option sends selected excerpts with ordinary chat messages only when enabled.
 
+Document details load from GET /documents/{id}. Search passages sends a query to POST /documents/search and works with embeddings alone. Both search and question answering support a selected document or file type, a passage count from 1 to 10 and optional keyword ranking. The browser displays the text as supplied, with the document revision and passage number.
+
+### Phase 7 workflow integration
+
+Open AI Workflows at /dashboard/workflows. For example, choose Daily study plan and ask for a SQL practice session. POST /agents/runs returns a run ID. The page keeps the ID in the URL and polls GET /agents/runs/{id} while the run is active. The readiness assessment feeds the skill analysis, then the planner uses both. Expand each result to inspect the handoff. Use Ask a follow-up to send the completed run ID as parentId. The backend owns the conversation and enforces account access.
+
+GET /agents/runs supplies up to 30 recent summaries. A failed run or one unchanged for five minutes can resume through POST /agents/runs/{id}/retry up to three attempts total. A network error while checking progress only requires a refresh. With chat disabled, past runs are still readable. Browser tests use synthetic API responses and do not verify live model quality.
+
 Jobs uses a local text checklist and keyword coverage. It links to LinkedIn for listings. Application tracking and interview history use account-specific browser storage. These records do not sync across devices. Roadmap progress, daily planning, career recommendations and interview evaluation use existing backend services.
 
 ## Phase 7 incremental TypeScript migration
