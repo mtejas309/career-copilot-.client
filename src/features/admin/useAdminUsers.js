@@ -1,34 +1,23 @@
-import { useState, useEffect } from 'react'
-import { getStats, getUsers, deleteUser, updateUserRole, getUserDetail } from '../../api/admin'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { adminStats, adminUsers, deleteUser, updateUserRole, getUserDetail } from '../../api/admin'
 import { useToast } from '../../hooks/useToast'
 
-export function useAdminUsers() {
+export function useAdminUsers(fullList) {
   const notify = useToast()
-  const [error, setError] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
-  const [stats, setStats] = useState(null)
-  const [users, setUsers] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [requestedPage, setPage] = useState(1)
+  const statsQuery = useQuery(adminStats)
+  const stats = statsQuery.data
+  const count = Math.max(1, Math.ceil((stats?.totalUsers ?? 0) / 20))
+  const page = stats ? Math.min(requestedPage, count) : 1
+  // Search and continuous scrolling need the full array until server-side filtering exists.
+  const list = useQuery(adminUsers(fullList ? null : page, 20))
+  const users = list.data ?? []
+  const pagination = fullList ? null : { page, count, setPage, items: users }
   const [selectedUser, setSelectedUser] = useState(null)
   const [modalLoading, setModalLoading] = useState(false)
   const [actionLoading, setActionLoading] = useState(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    let active = true
-    Promise.all([getStats(controller.signal), getUsers(controller.signal)])
-      .then(([sRes, uRes]) => {
-        if (!active) return
-        setStats(sRes.data)
-        setUsers(uRes.data)
-      })
-      .catch(() => { if (active) setError('Unable to load users. Refresh to try again.') })
-      .finally(() => { if (active) setLoading(false) })
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [])
 
   const handleViewUser = async (id) => {
     setModalLoading(true)
@@ -46,7 +35,6 @@ export function useAdminUsers() {
     setActionLoading(`delete-${id}`)
     try {
       await deleteUser(id)
-      setUsers((prev) => prev.filter((u) => u.id !== id))
       if (selectedUser?.id === id) setSelectedUser(null)
       notify('User deleted.')
     } catch {
@@ -63,7 +51,6 @@ export function useAdminUsers() {
     setActionLoading(`role-${id}`)
     try {
       const res = await updateUserRole(id, newRole)
-      setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role: res.data.role } : u)))
       setSelectedUser(prev => prev?.id === id ? { ...prev, role: res.data.role } : prev)
       notify('User role updated.')
     } catch {
@@ -75,7 +62,9 @@ export function useAdminUsers() {
   }
 
   return {
-    stats, users, loading, error, selectedUser, setSelectedUser, modalLoading, actionLoading,
+    stats, users, pagination, loading: statsQuery.isPending, fetchingRows: list.isPending,
+    error: statsQuery.error ? 'Unable to load statistics. Refresh to try again.' : '',
+    listError: list.error, retryList: list.refetch, selectedUser, setSelectedUser, modalLoading, actionLoading,
     pendingDelete, setPendingDelete, handleViewUser, handleDelete, handleRoleToggle,
   }
 }

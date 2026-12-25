@@ -15,7 +15,7 @@ Login and Signup provide route entry points for AuthPage. useAuthForm handles su
 
 Chat and AiPanel each use useChat. It owns history, send and clear state for the mounted view. Pending history and mutations disable competing actions. Both views preserve messages after a failed clear. The query client reuses fresh chat history between routes. Sending and clearing invalidate it.
 
-useProfileForm owns profile loading, tags and save operations. useAdminUsers owns dashboard data and mutations. DataTable accepts headers, rows and a renderRow callback. Return a tr with a stable key. Filtering runs before local pagination, which defaults to 20 rows. Key the table by filter to reset the page. The API still returns the entire list.
+useProfileForm owns profile loading, tags and save operations. useAdminUsers owns dashboard data and mutations. DataTable accepts headers, rows and a renderRow callback. Return a tr with a stable key. DataTable supports server pagination and defaults to local pagination for filtered results.
 
 ## Design conventions
 
@@ -37,3 +37,14 @@ Run npm test, npm run lint and npm run build with Node 24. Run npm run dev for m
 - AuthContext exposes the current session from the query cache. A failed session check offers manual retry or sign-out. A 401 matching the current bearer token clears the session and cache. Protected navigation preserves the intended dashboard URL for login.
 - Session transitions clear cached data. Other tabs reload on token changes. The current backend provides bearer tokens only. Cookie sessions, token renewal and server-side logout would require coordinated backend changes.
 - Run npm test for encryption, pagination and query regressions. Verify cross-tab logout by opening a second authenticated dashboard tab and signing out in the first. The second should return to login.
+
+## Phase 5 performance
+
+The admin table requests 20 users per page and uses totalUsers from admin stats. Search waits 200 ms after typing and fetches the full list because the API lacks server-side filtering. Continuous scrolling also uses the full list and renders only a window of 80 px rows. Each page and the full list have separate query keys.
+
+The dashboard layout loads on demand and stays mounted between dashboard routes. Sidebar state survives navigation.
+
+Local Phase 4 to Phase 5 comparison
+- Production JS referenced by index.html including preloads fell from 552,056 to 413,930 bytes, or 178,583 to 137,910 bytes with Node gzip. Route-specific downloads are excluded.
+- Chrome with 10,000 synthetic users, three searches for Person 9999 at 30 ms per key. Median cumulative React Profiler render time dropped from 241 to 12 ms. Median elapsed time including typing and debounce changed from 789 to 726 ms. These are local development measurements with mocked responses.
+- Chrome reached the last user with 14 data rows mounted. Check row height when changing table styles.

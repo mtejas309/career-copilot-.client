@@ -25,7 +25,7 @@ function Layout() {
         } ${showPanel ? 'mr-80' : ''}`}
       >
         <Header mobile={mobile} />
-        <main id="content" tabIndex={-1} className="flex-1 overflow-auto">
+        <main key={location.pathname} id="content" tabIndex={-1} className="flex-1 overflow-auto">
           <Outlet />
         </main>
       </div>

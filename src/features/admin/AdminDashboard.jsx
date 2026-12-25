@@ -1,6 +1,6 @@
 import WindowedTable from '../../shared/ui/WindowedTable'
 import RoleBadge from './RoleBadge'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAdminUsers } from './useAdminUsers'
 import { filterUsers } from './filterUsers'
 import DataTable from '../../shared/ui/DataTable'
@@ -32,11 +32,11 @@ export default function AdminDashboard() {
   const [continuous, setContinuous] = useState(false)
   const [search, setSearch] = useState('')
   const {
-    stats, users, loading, error, selectedUser, setSelectedUser, modalLoading, actionLoading,
+    stats, users, loading, error, pagination, fetchingRows, listError, retryList, selectedUser, setSelectedUser, modalLoading, actionLoading,
     pendingDelete, setPendingDelete, handleViewUser, handleDelete, handleRoleToggle,
-  } = useAdminUsers()
+  } = useAdminUsers(continuous || Boolean(search.trim()))
 
-  const rows = filterUsers(users, search)
+  const rows = useMemo(() => filterUsers(users, search), [users, search])
   const Table = continuous && rows.length > 20 ? WindowedTable : DataTable
 
   if (error) return <div className="p-4 sm:p-8"><ErrorState>{error}</ErrorState></div>
@@ -83,20 +83,24 @@ export default function AdminDashboard() {
       >
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
           <h2 className="text-gray-900 dark:text-white font-semibold">All Users</h2>
-          <span className="text-gray-500 text-sm">{users.length} total</span>
+          <span className="text-gray-500 text-sm">{stats.totalUsers} total</span>
         </div>
 
         <div className="px-6 py-4">
           <SearchField label="Search users" placeholder="Name, email or role"
             onSearch={setSearch} />
-          {users.length > 20 && (
+          {(continuous || stats.totalUsers > 20) && (
             <label className="mt-3 flex items-center gap-2 text-sm">
               <input type="checkbox" checked={continuous} onChange={event => setContinuous(event.target.checked)} />
               Continuous scrolling
             </label>
           )}
         </div>
-        <Table key={search} label="Users" empty="No users found."
+        {listError ? (
+          <ErrorState>Unable to load users. <button className="underline" onClick={() => retryList()}>Retry</button></ErrorState>
+        ) : fetchingRows ? (
+          <p role="status" className="px-6 py-10">Loading users...</p>
+        ) : <Table pagination={pagination} key={search} label="Users" empty="No users found."
           headers={['User', 'Role', 'Resumes', 'Roadmaps', 'Messages', 'Joined', 'Actions']}
           rows={rows}
           renderRow={(u, index) => (
@@ -145,7 +149,7 @@ export default function AdminDashboard() {
               </td>
             </tr>
           )}
-        />
+        />}
       </motion.div>
 
       {pendingDelete !== null && (
