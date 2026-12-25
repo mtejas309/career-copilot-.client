@@ -2,13 +2,13 @@ import { usePagination } from '../../hooks/usePagination'
 import Button from './Button'
 import { EmptyState } from './Feedback'
 
-export default function DataTable({ label, headers, rows, renderRow, empty, pageSize = 20 }) {
-  const { items, page, count, setPage } = usePagination(rows, pageSize)
-  if (!items.length) return <EmptyState>{empty}</EmptyState>
+export default function DataTable({ label, headers, rows, renderRow, empty, pageSize = 20, pagination }) {
+  const local = usePagination(rows, pageSize)
+  const { items, page, count, setPage } = pagination ?? local
 
   return (
     <>
-      <div className="overflow-x-auto">
+      {!items.length ? <EmptyState>{empty}</EmptyState> : <div className="overflow-x-auto">
         <table aria-label={label} className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 text-left dark:border-gray-800">
@@ -19,7 +19,7 @@ export default function DataTable({ label, headers, rows, renderRow, empty, page
           </thead>
           <tbody>{items.map(renderRow)}</tbody>
         </table>
-      </div>
+      </div>}
       {count > 1 && (
         <nav aria-label={label + ' pagination'} className="flex items-center justify-between gap-3 p-4 text-sm">
           <Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>

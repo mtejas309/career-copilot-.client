@@ -12,7 +12,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { springs } from './hooks/useMotion'
 import ProtectedRoute from './features/auth/ProtectedRoute'
 import AdminRoute from './features/admin/AdminRoute'
-import DashboardLayout from './layouts/DashboardLayout'
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'))
 
 const Landing        = lazy(() => import('./features/dashboard/Landing'))
 const Signup         = lazy(() => import('./features/auth/Signup'))
@@ -49,7 +49,7 @@ function AnimatedRoutes() {
 
   return (
     <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
+      <Routes location={location} key={location.pathname.startsWith('/dashboard') ? '/dashboard' : location.pathname}>
         <Route path="/" element={<PageWrapper><Landing /></PageWrapper>} />
         <Route path="/signup" element={<PageWrapper><Signup /></PageWrapper>} />
         <Route path="/login" element={<PageWrapper><Login /></PageWrapper>} />
@@ -58,7 +58,9 @@ function AnimatedRoutes() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <DashboardLayout />
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingState />}><DashboardLayout /></Suspense>
+              </ErrorBoundary>
             </ProtectedRoute>
           }
         >

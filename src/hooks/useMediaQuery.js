@@ -1,12 +1,10 @@
-import { useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
 export function useMediaQuery(query) {
-  const media = window.matchMedia(query)
-  return useSyncExternalStore(
-    listener => {
-      media.addEventListener('change', listener)
-      return () => media.removeEventListener('change', listener)
-    },
-    () => media.matches,
-  )
+  const media = useMemo(() => window.matchMedia(query), [query])
+  const subscribe = useCallback(listener => {
+    media.addEventListener('change', listener)
+    return () => media.removeEventListener('change', listener)
+  }, [media])
+  return useSyncExternalStore(subscribe, () => media.matches)
 }
