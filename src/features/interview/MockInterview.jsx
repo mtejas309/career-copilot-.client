@@ -7,16 +7,16 @@ import ProviderBadge from '../../shared/ui/ProviderBadge'
 
 function TypeBadge({ type }) {
   const map = {
-    technical:  'bg-blue-900/40 border-blue-700 text-blue-300',
-    behavioral: 'bg-violet-900/40 border-violet-700 text-violet-300',
-    gap:        'bg-orange-900/40 border-orange-700 text-orange-300',
+    technical:  'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/40 dark:border-blue-700 dark:text-blue-300',
+    behavioral: 'bg-violet-50 border-violet-200 text-violet-800 dark:bg-violet-900/40 dark:border-violet-700 dark:text-violet-300',
+    gap:        'bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-900/40 dark:border-orange-700 dark:text-orange-300',
   }
   return <Tag label={type} colorClass={map[type] ?? map.technical} />
 }
 
 function GradeBadge({ score }) {
   const grade = score >= 9 ? 'A+' : score >= 8 ? 'A' : score >= 7 ? 'B+' : score >= 6 ? 'B' : score >= 5 ? 'C' : 'D'
-  const color = score >= 7 ? 'bg-green-900/40 border-green-700 text-green-300' : score >= 5 ? 'bg-yellow-900/40 border-yellow-700 text-yellow-300' : 'bg-red-900/40 border-red-700 text-red-300'
+  const color = score >= 7 ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/40 dark:border-green-700 dark:text-green-300' : score >= 5 ? 'bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-900/40 dark:border-yellow-700 dark:text-yellow-300' : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/40 dark:border-red-700 dark:text-red-300'
   return <Tag label={grade} colorClass={color} />
 }
 
@@ -28,7 +28,7 @@ function StartScreen({ onStart, loading }) {
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Mock Interview</h2>
         <p className="text-gray-500 dark:text-gray-400 text-sm">
-          5 questions tailored to your target role. Get scored, get feedback, get hired.
+          Answer one question at a time. Review feedback and a sample answer before moving on.
         </p>
       </div>
       <button
@@ -82,8 +82,8 @@ function QuestionScreen({ session, qIndex, onNext }) {
     <div className="max-w-2xl space-y-5">
       {/* Progress */}
       <div className="flex items-center gap-3">
-        <span className="text-xs text-gray-400">Question {qIndex + 1} / {session.questions.length}</span>
-        <div className="flex-1 bg-gray-800 rounded-full h-1.5">
+        <span className="text-xs text-gray-600 dark:text-gray-300">Question {qIndex + 1} / {session.questions.length}</span>
+        <div role="progressbar" aria-label="Interview progress" aria-valuenow={qIndex + 1} aria-valuemax={session.questions.length} className="flex-1 bg-gray-200 dark:bg-gray-800 rounded-full h-1.5">
           <div
             className="bg-violet-500 h-1.5 rounded-full transition-all duration-500"
             style={{ width: `${((qIndex + 1) / session.questions.length) * 100}%` }}
@@ -110,7 +110,7 @@ function QuestionScreen({ session, qIndex, onNext }) {
           <div>
             <button
               aria-expanded={hintOpen} onClick={() => setHintOpen((p) => !p)}
-              className="text-xs text-gray-500 hover:text-gray-300 underline underline-offset-2 transition-colors"
+              className="text-xs text-violet-700 dark:text-violet-300 hover:opacity-80 underline underline-offset-2 transition-colors"
             >
               {hintOpen ? 'Hide hint' : 'Show hint'}
             </button>
@@ -125,13 +125,14 @@ function QuestionScreen({ session, qIndex, onNext }) {
       {!evaluation && (
         <div className="space-y-3">
           <textarea aria-label="Interview answer"
-            value={answer}
+            maxLength={10000} disabled={submitting} value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Type your answer here…"
             rows={6}
             className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none transition"
           />
-          {error && <p className="text-red-400 text-xs">{error}</p>}
+          <p className="text-right text-xs tabular-nums text-gray-500 dark:text-gray-400">{answer.length.toLocaleString()} / 10,000</p>
+          {error && <p role="alert" className="text-red-600 dark:text-red-400 text-xs">{error}</p>}
           <button
             onClick={handleSubmit}
             disabled={submitting || !answer.trim()}
@@ -157,11 +158,11 @@ function QuestionScreen({ session, qIndex, onNext }) {
           {/* Score */}
           <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5">
             <div className="flex items-center gap-3 mb-4 flex-wrap">
-              <span className="text-3xl font-bold text-white">{evaluation.score}<span className="text-lg text-gray-400">/10</span></span>
+              <span className="text-3xl font-bold text-gray-950 dark:text-white">{evaluation.score}<span className="text-lg text-gray-400">/10</span></span>
               <GradeBadge score={evaluation.score} />
               <ProviderBadge provider={evaluation.provider} prefix="via" />
             </div>
-            <p className="text-gray-400 text-sm leading-relaxed">{evaluation.feedback}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">{evaluation.feedback}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -195,7 +196,7 @@ function QuestionScreen({ session, qIndex, onNext }) {
             <div>
               <button
                 aria-expanded={modelOpen} onClick={() => setModelOpen((p) => !p)}
-                className="text-xs text-gray-500 hover:text-gray-300 underline underline-offset-2 transition-colors"
+                className="text-xs text-violet-700 dark:text-violet-300 hover:opacity-80 underline underline-offset-2 transition-colors"
               >
                 {modelOpen ? 'Hide model answer' : 'View model answer'}
               </button>
@@ -222,8 +223,8 @@ function QuestionScreen({ session, qIndex, onNext }) {
 // Step 3: Summary
 function SummaryScreen({ summary, onRetake }) {
   const readyColor = summary.readyToInterview
-    ? 'bg-green-900/40 border-green-700 text-green-300'
-    : 'bg-red-900/40 border-red-700 text-red-300'
+    ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/40 dark:border-green-700 dark:text-green-300'
+    : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/40 dark:border-red-700 dark:text-red-300'
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -232,13 +233,13 @@ function SummaryScreen({ summary, onRetake }) {
         animate={{ opacity: 1, scale: 1 }}
         className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 sm:p-8 text-center"
       >
-        <p className="text-gray-400 text-sm mb-2">Overall Score</p>
-        <p className="text-6xl font-bold text-white mb-1">{summary.overallScore}<span className="text-2xl text-gray-400">/100</span></p>
+        <p className="text-gray-600 dark:text-gray-300 text-sm mb-2">Overall Score</p>
+        <p className="text-6xl font-bold text-gray-950 dark:text-white mb-1">{summary.overallScore}<span className="text-2xl text-gray-400">/100</span></p>
         <div className="flex justify-center items-center gap-2 mt-3 flex-wrap">
           <Tag label={summary.readyToInterview ? 'Ready to Interview ✓' : 'More Practice Needed'} colorClass={readyColor} />
           <ProviderBadge provider={summary.provider} prefix="via" />
         </div>
-        <p className="text-gray-400 text-sm mt-4 leading-relaxed">{summary.summary}</p>
+        <p className="text-gray-600 dark:text-gray-300 text-sm mt-4 leading-relaxed">{summary.summary}</p>
       </motion.div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -252,7 +253,7 @@ function SummaryScreen({ summary, onRetake }) {
             <p className="text-green-400 text-xs font-medium uppercase tracking-wide mb-3">Strong Areas</p>
             <div className="flex flex-wrap gap-2">
               {summary.strongAreas.map((s, i) => (
-                <Tag key={i} label={s} colorClass="bg-green-900/40 border-green-700 text-green-300" />
+                <Tag key={i} label={s} colorClass="bg-green-50 border-green-200 text-green-800 dark:bg-green-900/40 dark:border-green-700 dark:text-green-300" />
               ))}
             </div>
           </motion.div>
@@ -267,7 +268,7 @@ function SummaryScreen({ summary, onRetake }) {
             <p className="text-red-400 text-xs font-medium uppercase tracking-wide mb-3">Weak Areas</p>
             <div className="flex flex-wrap gap-2">
               {summary.weakAreas.map((s, i) => (
-                <Tag key={i} label={s} colorClass="bg-red-900/40 border-red-700 text-red-300" />
+                <Tag key={i} label={s} colorClass="bg-red-50 border-red-200 text-red-800 dark:bg-red-900/40 dark:border-red-700 dark:text-red-300" />
               ))}
             </div>
           </motion.div>
@@ -294,7 +295,7 @@ function SummaryScreen({ summary, onRetake }) {
 
       <button
         onClick={onRetake}
-        className="border border-gray-700 hover:border-violet-600 text-gray-300 hover:text-white font-semibold px-6 py-2.5 rounded-xl transition-colors text-sm"
+        className="border border-gray-400 hover:border-violet-600 text-gray-800 dark:text-gray-200 font-semibold px-6 py-2.5 rounded-xl transition-colors text-sm"
       >
         Retake Interview
       </button>
@@ -382,7 +383,7 @@ export default function MockInterview() {
       {summarising && (
         <div className="flex flex-col items-center justify-center gap-4 h-64">
           <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-400 text-sm">Generating your interview summary…</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm">Generating your interview summary…</p>
         </div>
       )}
 
