@@ -123,7 +123,7 @@ export default function DashboardHome() {
   const firstName = user?.name?.split(' ')[0] || 'there'
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <motion.div {...fadeUp(0, 'header')} className="mb-8">
         <p className="text-gray-600 dark:text-gray-400">
           Hey {firstName} 👋 — your AI career copilot is ready. Here&apos;s what you can do today.
@@ -138,7 +138,7 @@ export default function DashboardHome() {
         <div>
           <p className="text-violet-700 dark:text-violet-200 font-medium">Get started: Upload your resume</p>
           <p className="text-violet-500 dark:text-violet-400 text-sm mt-1">
-            Upload your resume first — your AI mentor will extract your profile and build your personalized roadmap automatically.
+            Review your resume analysis, complete your profile, then generate a roadmap for your target role.
           </p>
           <Link to="/dashboard/resume" className="inline-block mt-3 text-violet-600 dark:text-violet-300 hover:text-violet-800 dark:hover:text-white text-sm font-medium underline underline-offset-2 transition-colors">
             Upload resume →

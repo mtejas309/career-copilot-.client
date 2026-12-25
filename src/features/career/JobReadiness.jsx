@@ -50,17 +50,17 @@ export default function JobReadiness() {
   const { data, loading, error } = useAsync(getJobReadiness)
 
   if (loading) return <LoadingState>Analyzing your job readiness…</LoadingState>
-  if (error) return <div className="p-8"><ErrorState>{error}</ErrorState></div>
+  if (error) return <div className="p-4 sm:p-8"><ErrorState>{error}</ErrorState></div>
 
   return (
-    <div className="p-8 max-w-4xl space-y-6">
+    <div className="p-4 sm:p-8 max-w-4xl space-y-6">
       <PageHeader title="Job Readiness" subtitle="How ready are you to land your next role right now." />
 
       {/* Score + Verdict */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 flex flex-col sm:flex-row items-center gap-8"
+        className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 sm:p-8 flex flex-col sm:flex-row items-center gap-8"
       >
         <CircleProgress score={data.readinessScore} />
         <div className="flex-1 space-y-3 text-center sm:text-left">

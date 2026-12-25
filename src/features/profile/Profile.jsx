@@ -20,7 +20,7 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="p-8 max-w-2xl space-y-6">
+      <div className="p-4 sm:p-8 max-w-2xl space-y-6">
         <SkeletonProfileSection />
         <SkeletonProfileSection />
         <SkeletonProfileSection />
@@ -30,7 +30,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="p-8 max-w-2xl">
+    <div className="p-4 sm:p-8 max-w-2xl">
       <div className="mb-8">
         <p className="text-gray-500 dark:text-gray-400">Your AI mentor uses this to personalize everything. Keep it updated.</p>
       </div>

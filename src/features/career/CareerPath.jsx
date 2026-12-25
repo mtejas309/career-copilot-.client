@@ -90,10 +90,10 @@ export default function CareerPath() {
   const { data, loading, error } = useAsync(getCareerPath)
 
   if (loading) return <LoadingState>Mapping your career trajectory…</LoadingState>
-  if (error) return <div className="p-8"><ErrorState>{error}</ErrorState></div>
+  if (error) return <div className="p-4 sm:p-8"><ErrorState>{error}</ErrorState></div>
 
   return (
-    <div className="p-8 max-w-5xl space-y-6">
+    <div className="p-4 sm:p-8 max-w-5xl space-y-6">
       <PageHeader title="Career Path" subtitle="Your personalised career trajectory from now to senior level." />
 
       {/* Level chips */}

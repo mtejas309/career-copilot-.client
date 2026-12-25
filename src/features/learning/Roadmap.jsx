@@ -25,7 +25,7 @@ function WeekCard({ week, onToggleGoal, index, pendingGoals }) {
         <span className="text-sm text-gray-500 dark:text-gray-400 font-mono">{completed}/{total}</span>
       </div>
 
-      <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 mb-5">
+      <div role="progressbar" aria-label="Weekly completion" aria-valuenow={progress} className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 mb-5">
         <div
           className="bg-violet-500 h-1.5 rounded-full transition-all"
           style={{ width: `${progress}%` }}
@@ -35,7 +35,7 @@ function WeekCard({ week, onToggleGoal, index, pendingGoals }) {
       <ul className="space-y-3 mb-5">
         {week.goals.map((goal) => (
           <li key={goal.id} className="flex items-start gap-3">
-            <button
+            <button aria-label={goal.title} aria-pressed={goal.completed}
               disabled={pendingGoals.has(goal.id)}
               onClick={() => onToggleGoal(goal.id, goal.completed)}
               className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
@@ -141,7 +141,7 @@ export default function Roadmap() {
 
   if (loading) {
     return (
-      <div className="p-8 max-w-4xl">
+      <div className="p-4 sm:p-8 max-w-4xl">
         <div className="h-6 w-48 animate-pulse bg-gray-200 dark:bg-gray-800 rounded mb-8" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[1, 2, 3, 4].map((i) => <SkeletonWeekCard key={i} />)}
@@ -151,7 +151,7 @@ export default function Roadmap() {
   }
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-4 sm:p-8 max-w-4xl">
       <div className="flex items-center justify-between mb-8">
         <div>
           <p className="text-gray-500 dark:text-gray-400">Your personalized weekly learning plan.</p>
