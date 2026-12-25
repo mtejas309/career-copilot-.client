@@ -4,7 +4,7 @@ import { useAuth } from '../context/authContextValue'
 import { useSidebar } from '../context/sidebarContextValue'
 import LogoutModal from '../features/auth/LogoutModal'
 import {
-  LayoutDashboard, FileText, Map, MessageSquare,
+  Briefcase, LayoutDashboard, FileText, Map, MessageSquare,
   User, LogOut, Zap, ShieldCheck, ChevronLeft, ChevronRight,
   Target, CalendarDays, TrendingUp, Mic,
 } from 'lucide-react'
@@ -14,6 +14,7 @@ const navItems = [
   { to: '/dashboard/resume',  icon: FileText,        label: 'Resume Analysis', end: false },
   { to: '/dashboard/roadmap', icon: Map,             label: 'Roadmap',         end: false },
   { to: '/dashboard/chat',    icon: MessageSquare,   label: 'AI Mentor',       end: false },
+  { to: '/dashboard/jobs', icon: Briefcase, label: 'Jobs & Progress', end: false },
   { to: '/dashboard/profile', icon: User,            label: 'Profile',         end: false },
 ]
 

@@ -1,8 +1,9 @@
+import { retrieve, withSources } from './retrieval'
 import { aiErrorMessage } from '../../api/aiErrorMessage'
 import { useState, useEffect, useRef } from 'react'
 import { sendMessage, getChatHistory, clearChatHistory } from '../../api/chat'
 
-export function useChat() {
+export function useChat(documents = []) {
   const [historyError, setHistoryError] = useState('')
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
@@ -30,6 +31,13 @@ export function useChat() {
   const handleSend = async (text) => {
     const content = text || input.trim()
     if (!content || busy) return
+    const sources = retrieve(documents, content)
+    const prompt = withSources(content, sources)
+    if (prompt.length > 10000) {
+      setHistoryError('Message plus excerpts exceeds 10,000 characters. Shorten it and retry.')
+      return
+    }
+    setHistoryError('')
     setInput('')
     const tempId = 'local-' + (++messageSequence.current)
 
@@ -37,8 +45,8 @@ export function useChat() {
     setLoading(true)
 
     try {
-      const res = await sendMessage(content)
-      setMessages((prev) => [...prev, res.data])
+      const res = await sendMessage(prompt)
+      setMessages((prev) => [...prev, { ...res.data, sources }])
     } catch (err) {
       setMessages((prev) => [
         ...prev,

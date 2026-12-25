@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import Documents from './Documents'
+import { retrieve } from './retrieval'
 import { useChat } from './useChat'
 import { useAuth } from '../../context/authContextValue'
 import { m as motion, AnimatePresence } from 'framer-motion'
@@ -49,6 +52,14 @@ function Message({ msg }) {
             </ReactMarkdown>
           )}
         </div>
+        {!isUser && msg.sources?.length > 0 && (
+          <details className="mt-2 text-xs">
+            <summary className="cursor-pointer">Excerpts sent with this question</summary>
+            {msg.sources.map((source, i) => <blockquote className="mt-2" key={i}>
+              [{i + 1}] {source.source}, section {source.section}: {source.text}
+            </blockquote>)}
+          </details>
+        )}
         {!isUser && msg.provider && <ProviderBadge provider={msg.provider} />}
       </div>
       {isUser && (
@@ -68,11 +79,13 @@ const STARTER_PROMPTS = [
 ]
 
 export default function Chat() {
+  const [docs, setDocs] = useState([])
+  const [enabled, toggle] = useState(false)
   const { user } = useAuth()
   const {
     messages, input, setInput, loading, busy, historyLoaded, historyError,
     bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, isEmpty,
-  } = useChat()
+  } = useChat(enabled ? docs : [])
 
   return (
     <div className="flex flex-col h-full">
@@ -96,6 +109,8 @@ export default function Chat() {
         )}
       </div>
 
+      <Documents docs={docs} setDocs={setDocs} enabled={enabled} toggle={toggle}
+        preview={enabled ? retrieve(docs, input) : []} />
       {historyError && (
         <p role="alert" className="px-4 py-2 text-sm text-red-700 dark:text-red-300">{historyError}</p>
       )}
