@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import type { AuthState, SessionUser } from './authContextValue'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { queries } from '../api/query'
@@ -8,9 +10,9 @@ import { AuthContext } from './authContextValue'
 
 const sessionKey = [endpoints.authMe]
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [signedIn, setSignedIn] = useState(() => Boolean(localStorage.getItem('token')))
-  const session = useQuery({
+  const session = useQuery<SessionUser>({
     queryKey: sessionKey,
     queryFn: async ({ signal }) => {
       const { data } = await getMe(signal)
@@ -22,7 +24,7 @@ export function AuthProvider({ children }) {
   })
 
   useEffect(() => {
-    function syncSession(event) {
+    function syncSession(event: StorageEvent) {
       if (event.storageArea === localStorage && (event.key === 'token' || event.key === null)) {
         queries.clear()
         window.location.reload()
@@ -32,7 +34,7 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('storage', syncSession)
   }, [])
 
-  function login(token, user) {
+  function login(token: string, user: SessionUser) {
     if (!token || !user?.id) throw new Error('Invalid session response')
     localStorage.setItem('token', token)
     queries.clear()
@@ -46,10 +48,11 @@ export function AuthProvider({ children }) {
     queries.clear()
   }
 
-  const value = {
+  const value: AuthState = {
     user: signedIn ? session.data : null,
     loading: signedIn && session.isFetching,
-    error: signedIn && session.error ? apiMessage(session.error, 'Could not verify your session.') : '',
+    error:
+      signedIn && session.error ? apiMessage(session.error, 'Could not verify your session.') : '',
     retry: session.refetch,
     login,
     logout,

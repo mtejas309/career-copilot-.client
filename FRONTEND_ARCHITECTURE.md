@@ -54,3 +54,9 @@ Local Phase 4 to Phase 5 comparison
 Dashboard chat has two document workflows. Knowledge base uploads PDF, DOCX or TXT to /documents, polls queued and processing metadata, and supports replacement, retry and deletion. Questions use /documents/ask and display returned quotes with revision and chunk identifiers. Provider configuration comes from /agents/providers and does not guarantee upstream availability. The separate local reference option sends selected excerpts with ordinary chat messages only when enabled.
 
 Jobs uses a local text checklist and keyword coverage. It links to LinkedIn for listings. Application tracking and interview history use account-specific browser storage. These records do not sync across devices. Roadmap progress, daily planning, career recommendations and interview evaluation use existing backend services.
+
+## Phase 7 incremental TypeScript migration
+
+Run npm run typecheck, npm run format:check, npm run lint, npm test and npm run build before review. Use npm run format to format migrated modules. Vite transpiles TypeScript and tsc checks types separately without emitting files. Strict checks cover TypeScript under src. Existing JavaScript remains interoperable with allowJs and checkJs disabled.
+
+The auth context and provider share SessionUser and AuthState. Document query and mutation contracts live in src/api/knowledge.ts. KnowledgeBase, ProviderBadge and useMediaQuery demonstrate typed API calls, props and subscriptions. API types describe expected payloads and do not validate runtime data. Use unknown for untrusted values and narrow before use. Migrate additional features individually with their tests.
