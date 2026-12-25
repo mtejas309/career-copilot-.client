@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { goalProgress } from '../dashboard/progress'
 import { apiMessage } from '../../api/errors'
 import { useState, useEffect } from 'react'
@@ -106,7 +107,15 @@ export default function Roadmap() {
       setRoadmap(res.data)
       setProvider(res.data?.provider || null)
     } catch (err) {
-      setError(apiMessage(err, 'Failed to generate roadmap. Upload your resume first.'))
+      if (err.response?.status === 400 && err.response.data?.error === 'Complete your profile first') {
+        setError(
+          <>Complete your profile first.{' '}
+            <Link className="font-semibold underline" to="/dashboard/profile">Go to Profile</Link>
+          </>
+        )
+      } else {
+        setError(apiMessage(err, 'Unable to generate your roadmap. Please try again.'))
+      }
     } finally {
       setGenerating(false)
     }
@@ -178,7 +187,7 @@ export default function Roadmap() {
       </div>
 
       {error && (
-        <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 text-sm px-4 py-3 rounded-lg mb-6">
+        <div role="alert" className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 text-sm px-4 py-3 rounded-lg mb-6">
           {error}
         </div>
       )}
@@ -188,7 +197,7 @@ export default function Roadmap() {
           <div className="text-5xl mb-4">🗺️</div>
           <h2 className="text-gray-900 dark:text-white font-semibold text-xl mb-3">No roadmap yet</h2>
           <p className="text-gray-500 dark:text-gray-400 text-sm mb-6 max-w-md mx-auto">
-            Upload your resume and complete your profile, then generate your personalized career roadmap.
+            Save your profile to generate a personalized roadmap. Uploading a resume is optional.
           </p>
           <button
             onClick={handleGenerate}
