@@ -70,10 +70,10 @@ export default function ResumeAnalysis() {
     handleFile(e.dataTransfer.files[0])
   }
 
-  if (loading) return <p className="p-8" role="status">Loading saved resume…</p>
+  if (loading) return <p className="p-4 sm:p-8" role="status">Loading saved resume…</p>
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-4 sm:p-8 max-w-4xl">
       <div className="mb-8">
         <p className="text-gray-500 dark:text-gray-400">Upload your resume and get AI-powered career insights instantly.</p>
       </div>
@@ -91,17 +91,26 @@ export default function ResumeAnalysis() {
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
+          role="button" aria-label="Upload resume, PDF or DOCX up to 10 MB"
+          tabIndex={0} aria-busy={uploading} aria-disabled={uploading || retrying}
+          onKeyDown={event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              fileRef.current?.click()
+            }
+          }}
           onClick={() => { if (!uploading && !retrying) fileRef.current?.click() }}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
-          className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-colors ${
+          className={`border-2 border-dashed rounded-2xl p-5 sm:p-12 text-center cursor-pointer transition-colors ${
             dragOver
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30'
               : 'border-gray-300 dark:border-gray-700 hover:border-violet-400 dark:hover:border-violet-600 bg-white dark:bg-gray-900'
           }`}
         >
           <input
+            onClick={event => event.stopPropagation()}
             ref={fileRef}
             type="file"
             accept=".pdf,.docx"

@@ -66,10 +66,10 @@ export default function DailyStudyPlan() {
   const { data, loading, error } = useAsync(getDailyPlan)
 
   if (loading) return <LoadingState>Building your plan for today…</LoadingState>
-  if (error) return <div className="p-8"><ErrorState>{error}</ErrorState></div>
+  if (error) return <div className="p-4 sm:p-8"><ErrorState>{error}</ErrorState></div>
 
   return (
-    <div className="p-8 max-w-3xl space-y-6">
+    <div className="p-4 sm:p-8 max-w-3xl space-y-6">
       <PageHeader title="Daily Study Plan" subtitle="Your personalised schedule for today." />
       {/* Date + hours */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>

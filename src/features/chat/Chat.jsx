@@ -77,7 +77,7 @@ export default function Chat() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="border-b border-gray-200 dark:border-gray-800 px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-950 transition-colors duration-300">
+      <div className="border-b border-gray-200 dark:border-gray-800 px-3 sm:px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-950 transition-colors duration-300">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 bg-violet-700 rounded-full flex items-center justify-center">
             <span>⚡</span>
@@ -170,7 +170,7 @@ export default function Chat() {
             onKeyDown={handleKeyDown}
             placeholder="Ask your career mentor anything…"
             rows={1}
-            className="flex-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:border-violet-500 transition-colors"
+            className="min-w-0 flex-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:border-violet-500 transition-colors"
             style={{ maxHeight: '120px' }}
           />
           <button

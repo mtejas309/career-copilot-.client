@@ -34,10 +34,10 @@ export default function AdminDashboard() {
     pendingDelete, setPendingDelete, handleViewUser, handleDelete, handleRoleToggle,
   } = useAdminUsers()
 
-  if (error) return <div className="p-8"><ErrorState>{error}</ErrorState></div>
+  if (error) return <div className="p-4 sm:p-8"><ErrorState>{error}</ErrorState></div>
   if (loading) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
           {[1, 2, 3, 4].map((i) => <SkeletonStatCard key={i} />)}
         </div>
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <div className="mb-8">
         <p className="text-gray-500 dark:text-gray-400 text-sm">Manage users and monitor platform usage.</p>
       </div>

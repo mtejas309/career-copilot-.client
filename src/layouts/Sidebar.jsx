@@ -27,6 +27,7 @@ const agentItems = [
 function NavItem({ to, icon: Icon, label, end, collapsed }) {
   return (
     <NavLink
+      aria-label={label}
       to={to}
       end={end}
       title={collapsed ? label : undefined}
@@ -51,9 +52,10 @@ function NavItem({ to, icon: Icon, label, end, collapsed }) {
   )
 }
 
-const Sidebar = memo(function Sidebar() {
+const Sidebar = memo(function Sidebar({ mobile = false }) {
   const { user, logout } = useAuth()
-  const { collapsed, toggle } = useSidebar()
+  const { collapsed: compact, toggle } = useSidebar()
+  const collapsed = !mobile && compact
   const navigate = useNavigate()
   const [showLogout, setShowLogout] = useState(false)
 
@@ -66,7 +68,7 @@ const Sidebar = memo(function Sidebar() {
   return (
     <>
       <aside
-        className={`fixed top-0 left-0 h-screen bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col z-40 transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 h-dvh bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col z-40 transition-all duration-300 ease-in-out ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
@@ -83,6 +85,8 @@ const Sidebar = memo(function Sidebar() {
 
         {/* Floating toggle */}
         <button
+          hidden={mobile}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={toggle}
           className="absolute -right-3 top-[4.2rem] w-6 h-6 bg-white dark:bg-gray-800 hover:bg-violet-600 border border-gray-200 dark:border-gray-700 hover:border-violet-500 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200 shadow-md z-50"
         >

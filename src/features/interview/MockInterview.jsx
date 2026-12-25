@@ -109,7 +109,7 @@ function QuestionScreen({ session, qIndex, onNext }) {
         {q.hint && (
           <div>
             <button
-              onClick={() => setHintOpen((p) => !p)}
+              aria-expanded={hintOpen} onClick={() => setHintOpen((p) => !p)}
               className="text-xs text-gray-500 hover:text-gray-300 underline underline-offset-2 transition-colors"
             >
               {hintOpen ? 'Hide hint' : 'Show hint'}
@@ -124,7 +124,7 @@ function QuestionScreen({ session, qIndex, onNext }) {
       {/* Answer textarea */}
       {!evaluation && (
         <div className="space-y-3">
-          <textarea
+          <textarea aria-label="Interview answer"
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Type your answer here…"
@@ -194,7 +194,7 @@ function QuestionScreen({ session, qIndex, onNext }) {
           {evaluation.modelAnswer && (
             <div>
               <button
-                onClick={() => setModelOpen((p) => !p)}
+                aria-expanded={modelOpen} onClick={() => setModelOpen((p) => !p)}
                 className="text-xs text-gray-500 hover:text-gray-300 underline underline-offset-2 transition-colors"
               >
                 {modelOpen ? 'Hide model answer' : 'View model answer'}
@@ -230,7 +230,7 @@ function SummaryScreen({ summary, onRetake }) {
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 text-center"
+        className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 sm:p-8 text-center"
       >
         <p className="text-gray-400 text-sm mb-2">Overall Score</p>
         <p className="text-6xl font-bold text-white mb-1">{summary.overallScore}<span className="text-2xl text-gray-400">/100</span></p>
@@ -372,7 +372,7 @@ export default function MockInterview() {
   }
 
   return (
-    <div className="p-8 min-h-full">
+    <div className="p-4 sm:p-8 min-h-full">
       {error && (
         <div className="mb-4 bg-red-950 border border-red-800 text-red-300 text-sm px-4 py-3 rounded-lg max-w-2xl">
           {error}
