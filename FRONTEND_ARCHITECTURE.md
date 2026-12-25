@@ -48,3 +48,9 @@ Local Phase 4 to Phase 5 comparison
 - Production JS referenced by index.html including preloads fell from 552,056 to 413,930 bytes, or 178,583 to 137,910 bytes with Node gzip. Route-specific downloads are excluded.
 - Chrome with 10,000 synthetic users, three searches for Person 9999 at 30 ms per key. Median cumulative React Profiler render time dropped from 241 to 12 ms. Median elapsed time including typing and debounce changed from 789 to 726 ms. These are local development measurements with mocked responses.
 - Chrome reached the last user with 14 data rows mounted. Check row height when changing table styles.
+
+## Phase 6 career tools
+
+Dashboard chat has two document workflows. Knowledge base uploads PDF, DOCX or TXT to /documents, polls queued and processing metadata, and supports replacement, retry and deletion. Questions use /documents/ask and display returned quotes with revision and chunk identifiers. Provider configuration comes from /agents/providers and does not guarantee upstream availability. The separate local reference option sends selected excerpts with ordinary chat messages only when enabled.
+
+Jobs uses a local text checklist and keyword coverage. It links to LinkedIn for listings. Application tracking and interview history use account-specific browser storage. These records do not sync across devices. Roadmap progress, daily planning, career recommendations and interview evaluation use existing backend services.

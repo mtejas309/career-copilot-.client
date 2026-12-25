@@ -1,3 +1,4 @@
+import KnowledgeBase from './KnowledgeBase'
 import { useState } from 'react'
 import Documents from './Documents'
 import { retrieve } from './retrieval'
@@ -118,6 +119,7 @@ export default function Chat() {
         )}
       </div>
 
+      <KnowledgeBase />
       <Documents docs={docs} setDocs={setDocs} enabled={enabled} toggle={toggle}
         preview={enabled ? retrieve(docs, input) : []} />
       {historyError && (
