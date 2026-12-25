@@ -1,10 +1,15 @@
-const PROVIDERS = {
-  gemini:     { label: 'Gemini',     color: '#4285F4' },
+const PROVIDERS: Record<string, { label: string; color: string }> = {
+  gemini: { label: 'Gemini', color: '#4285F4' },
   openrouter: { label: 'OpenRouter', color: '#7C3AED' },
-  groq:       { label: 'Groq',       color: '#F97316' },
+  groq: { label: 'Groq', color: '#F97316' },
 }
 
-export default function ProviderBadge({ provider, prefix = 'Powered by' }) {
+interface ProviderBadgeProps {
+  provider: string
+  prefix?: string
+}
+
+export default function ProviderBadge({ provider, prefix = 'Powered by' }: ProviderBadgeProps) {
   const p = PROVIDERS[provider]
   if (!p) return null
   return (
