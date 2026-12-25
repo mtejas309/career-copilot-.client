@@ -32,7 +32,8 @@ test.beforeEach(async ({ page }) => {
       ])
     if (path === '/api/agents/providers')
       return reply({ chatEnabled: false, embeddingsEnabled: false, providers: [] })
-    if (path === '/api/documents' || path === '/api/career/plans') return reply([])
+    if (path === '/api/documents' || path === '/api/career/plans' || path === '/api/resume/files')
+      return reply([])
     if (path === '/api/resume/analysis' || path === '/api/roadmap')
       return route.fulfill({ status: 200, contentType: 'application/json', body: 'null' })
     return reply({}, 404)
@@ -126,4 +127,33 @@ test('new account sees upload and roadmap prompts, pending analysis remains dist
   )
   await page.goto('/dashboard')
   await expect(page.getByText(/Unable to load saved progress/)).toBeVisible()
+})
+
+test('download and remove a saved resume without exposing storage credentials', async ({
+  page,
+}) => {
+  let files = [
+    { id: 3, createdAt: new Date().toISOString(), original: { name: 'fixture.pdf', size: 10 } },
+  ]
+  await page.route('http://localhost:5174/api/resume/files**', (route) => {
+    const req = route.request()
+    expect(req.headers().authorization).toBe('Bearer test-session')
+    if (req.url().endsWith('/download'))
+      return route.fulfill({ contentType: 'application/octet-stream', body: 'test bytes' })
+    if (req.method() === 'DELETE') {
+      files = []
+      return route.fulfill({ json: { message: 'Deleted' } })
+    }
+    return route.fulfill({ json: files })
+  })
+  await page.goto('/dashboard/resume')
+  await submit(page)
+  await page.getByText('Saved resumes (1)').click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Download original/ }).click()
+  expect((await download).suggestedFilename()).toBe('fixture.pdf')
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Delete resume' }).click()
+  await expect(page.getByText('Saved resumes (1)')).toHaveCount(0)
+  await expect(page.getByText('Drop your resume here')).toBeVisible()
 })

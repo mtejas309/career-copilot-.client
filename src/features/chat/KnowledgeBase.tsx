@@ -4,6 +4,7 @@ import type {
   ProviderStatus,
   DocumentChange,
 } from '../../api/knowledge'
+import PrivateDownload from '../../shared/ui/PrivateDownload'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
@@ -154,6 +155,7 @@ export default function KnowledgeBase() {
             {d.name} ({d.status})
           </p>
           <DocumentInfo id={d.id} />
+          {d.original && <PrivateDownload path={'/documents/' + d.id} file={d.original} />}
           {upload(d.id, 'Replace ' + d.name)}
           {d.status === 'failed' && (
             <button

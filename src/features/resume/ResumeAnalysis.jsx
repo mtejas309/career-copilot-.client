@@ -1,3 +1,4 @@
+import ResumeFiles from './ResumeFiles'
 import { apiMessage } from '../../api/errors'
 import { useState, useRef, useEffect } from 'react'
 import { uploadResume, getResumeAnalysis, retryResumeAnalysis } from '../../api/resume'
@@ -6,6 +7,7 @@ import Tag from '../../shared/ui/Tag'
 import ProviderBadge from '../../shared/ui/ProviderBadge'
 
 export default function ResumeAnalysis() {
+  const [version, setVersion] = useState(0)
   const [analysis, setAnalysis] = useState(null)
   const [provider, setProvider] = useState(null)
   const [transfer, setTransfer] = useState(null)
@@ -21,7 +23,8 @@ export default function ResumeAnalysis() {
     const controller = new AbortController()
     let active = true
     getResumeAnalysis(controller.signal).then(({ data }) => {
-      if (!active || data === null) return
+      if (!active) return
+      if (data === null) { setAnalysis(null); setProvider(null); setPendingAnalysis(false); return }
       setAnalysis(data.analysisJson)
       setProvider(data.provider || null)
       setPendingAnalysis(!data.analysisJson)
@@ -32,7 +35,7 @@ export default function ResumeAnalysis() {
       active = false
       controller.abort()
     }
-  }, [])
+  }, [version])
 
   const retryAnalysis = async () => {
     setRetrying(true)
@@ -87,6 +90,7 @@ export default function ResumeAnalysis() {
         <p className="text-gray-500 dark:text-gray-400">Choose a PDF or DOCX file to review your skills and areas to develop.</p>
       </div>
 
+      <ResumeFiles busy={retrying || uploading} onDelete={() => { setError(''); setLoading(true); setVersion(v => v + 1) }} />
       {pendingAnalysis && (
         <div className="mb-4 rounded-xl border border-amber-400 p-4">
           <p>Your resume is saved, but AI analysis is pending.</p>

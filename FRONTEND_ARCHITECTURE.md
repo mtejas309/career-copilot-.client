@@ -87,3 +87,7 @@ Bearer tokens remain in localStorage for the existing backend and cross-tab sess
 Dashboard first checks the saved roadmap, then checks the latest resume when there are no goals. Both GET requests can return HTTP 200 with JSON null. A new account sees the upload prompt. A saved resume with analysisJson null gets a retry action. A genuine request error stays visible. Collection endpoints still return arrays and missing goal IDs still return 404.
 
 Run npm run check for browser fixtures covering empty accounts, pending analysis and a database outage. For a full encrypted account journey, run the frontend on localhost port 5173 with encryption enabled and use npm run test:journey in the sibling backend. That test directs API calls to an isolated Express instance and rolls back the local database transaction.
+
+## Phase 8.3 private originals (2026-12-25)
+
+ResumeFiles lists account versions and refreshes the analysis after deletion. KnowledgeBase offers downloads for saved originals. PrivateDownload requests a download with the authenticated API client. Local bytes use a temporary browser object URL. For R2 the browser follows a short-lived HTTPS download URL directly without sending the app bearer token. No storage credentials belong in Vite. Browser checks used mocked responses. Live R2 verification remains pending.

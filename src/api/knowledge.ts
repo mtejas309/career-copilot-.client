@@ -1,4 +1,5 @@
 export interface KnowledgeDocument {
+  original?: { name: string; size: number } | null
   id: number
   name: string
   kind: 'txt' | 'pdf' | 'docx'
