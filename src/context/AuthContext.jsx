@@ -1,40 +1,58 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { queries } from '../api/query'
+import { endpoints } from '../api/endpoints'
 import { getMe } from '../api/auth'
-
+import { apiMessage } from '../api/errors'
 import { AuthContext } from './authContextValue'
 
+const sessionKey = [endpoints.authMe]
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')))
+  const [signedIn, setSignedIn] = useState(() => Boolean(localStorage.getItem('token')))
+  const session = useQuery({
+    queryKey: sessionKey,
+    queryFn: async ({ signal }) => {
+      const { data } = await getMe(signal)
+      if (!data?.id) throw new Error('Missing session user')
+      return data
+    },
+    enabled: signedIn,
+    staleTime: Infinity,
+  })
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-    let active = true
-    if (token) {
-      getMe()
-        .then((res) => { if (active && localStorage.getItem('token') === token) setUser(res.data) })
-        .catch(err => { if (active && err.response?.status === 401 && localStorage.getItem('token') === token) localStorage.removeItem('token') })
-        .finally(() => { if (active) setLoading(false) })
+    function syncSession(event) {
+      if (event.storageArea === localStorage && (event.key === 'token' || event.key === null)) {
+        queries.clear()
+        window.location.reload()
+      }
     }
-    return () => { active = false }
+    window.addEventListener('storage', syncSession)
+    return () => window.removeEventListener('storage', syncSession)
   }, [])
 
-  const login = (token, userData) => {
+  function login(token, user) {
+    if (!token || !user?.id) throw new Error('Invalid session response')
     localStorage.setItem('token', token)
-    setUser(userData)
-    setLoading(false)
+    queries.clear()
+    queries.setQueryData(sessionKey, user)
+    setSignedIn(true)
   }
 
-  const logout = () => {
+  function logout() {
     localStorage.removeItem('token')
-    setUser(null)
-    setLoading(false)
+    setSignedIn(false)
+    queries.clear()
   }
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, logout, setUser }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  const value = {
+    user: signedIn ? session.data : null,
+    loading: signedIn && session.isFetching,
+    error: signedIn && session.error ? apiMessage(session.error, 'Could not verify your session.') : '',
+    retry: session.refetch,
+    login,
+    logout,
+  }
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
