@@ -18,5 +18,5 @@ export default function ProtectedRoute({ children }) {
     </main>
   )
   const from = location.pathname + location.search + location.hash
-  return user ? children : <Navigate to="/login" state={{ from }} replace />
+  return user?.id ? children : <Navigate to="/login" state={{ from }} replace />
 }

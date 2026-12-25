@@ -1,6 +1,6 @@
 export default function LoadingScreen() {
   return (
-    <div className="fixed inset-0 bg-gray-50 dark:bg-gray-950 flex flex-col items-center justify-center z-50 transition-colors duration-300">
+    <div role="status" aria-label="Verifying session" className="fixed inset-0 bg-gray-50 dark:bg-gray-950 flex flex-col items-center justify-center z-50 transition-colors duration-300">
       <div className="relative mb-8">
         <div className="w-20 h-20 rounded-full border-2 border-gray-200 dark:border-gray-800 flex items-center justify-center">
           <div className="absolute w-20 h-20 rounded-full border-2 border-transparent border-t-violet-500 border-r-violet-500/50 animate-spin" />

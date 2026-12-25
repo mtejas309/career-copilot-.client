@@ -60,3 +60,11 @@ Jobs uses a local text checklist and keyword coverage. It links to LinkedIn for 
 Run npm run typecheck, npm run format:check, npm run lint, npm test and npm run build before review. Use npm run format to format migrated modules. Vite transpiles TypeScript and tsc checks types separately without emitting files. Strict checks cover TypeScript under src. Existing JavaScript remains interoperable with allowJs and checkJs disabled.
 
 The auth context and provider share SessionUser and AuthState. Document query and mutation contracts live in src/api/knowledge.ts. KnowledgeBase, ProviderBadge and useMediaQuery demonstrate typed API calls, props and subscriptions. API types describe expected payloads and do not validate runtime data. Use unknown for untrusted values and narrow before use. Migrate additional features individually with their tests.
+
+## Phase 8 security and regression testing
+
+Run npm run check with Node 24 and Chrome installed. It runs ESLint, type checking, formatting checks, Node tests, Vitest with jsdom, a production build and Playwright. Run npm run test:ui or npm run test:e2e separately for focused work. Playwright starts an isolated Vite instance on port 5174, uses synthetic users and intercepts the test API. It leaves port 5173 available for manual backend checks.
+
+Session guards wait for verification and require a user ID. Admin routes require the admin role. The backend remains responsible for authorization. Axios restricts requests to the configured API origin and path, requires HTTPS in production and omits bearer credentials from public authentication routes. Expired sessions clear credentials and cached data only when the failing request used the current token.
+
+Bearer tokens remain in localStorage for the existing backend and cross-tab session contract. Scripts on this origin can read them. Moving to HttpOnly cookies requires a coordinated backend change. Keep raw API diagnostics out of the UI. Chat skips raw HTML and images, and external resource links allow only HTTP or HTTPS without embedded credentials.

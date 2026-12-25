@@ -9,8 +9,19 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
+  // Validate the resolved request before attaching credentials, including baseURL overrides.
+  const base = new URL(api.defaults.baseURL, window.location.origin)
+  const target = new URL(api.getUri(config), window.location.origin)
+  const prefix = base.pathname.replace(/\/$/, '') + '/'
+  if (target.origin !== base.origin || !target.pathname.startsWith(prefix) ||
+      target.username || target.password || (import.meta.env?.PROD && target.protocol !== 'https:')) {
+    throw new Error('Invalid API destination')
+  }
   const token = localStorage.getItem('token')
-  if (token && ![endpoints.authLogin, endpoints.authSignup, endpoints.authPublicKey].includes(config.url)) config.headers.Authorization = `Bearer ${token}`
+  const path = '/' + target.pathname.slice(prefix.length).replace(/\/$/, '')
+  const isPublic = [endpoints.authLogin, endpoints.authSignup, endpoints.authPublicKey].includes(path)
+  if (isPublic) config.headers.delete('Authorization')
+  else if (token) config.headers.Authorization = 'Bearer ' + token
   return config
 })
 
