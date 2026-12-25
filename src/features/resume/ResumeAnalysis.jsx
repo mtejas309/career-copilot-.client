@@ -1,3 +1,4 @@
+import { apiMessage } from '../../api/errors'
 import { useState, useRef, useEffect } from 'react'
 import { uploadResume, getResumeAnalysis, retryResumeAnalysis } from '../../api/resume'
 import { m as motion } from 'framer-motion'
@@ -42,7 +43,7 @@ export default function ResumeAnalysis() {
       setProvider(data.provider || null)
       setPendingAnalysis(!data.analysisJson)
     } catch (err) {
-      setError(err.response?.data?.error || 'Analysis failed. Your resume is still saved.')
+      setError(apiMessage(err, 'Analysis failed. Your resume is still saved.'))
     } finally { setRetrying(false) }
   }
 
@@ -66,7 +67,7 @@ export default function ResumeAnalysis() {
       setPendingAnalysis(!res.data.analysisJson)
       setProvider(res.data.provider || null)
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to analyze resume. Please try again.')
+      setError(apiMessage(err, 'Failed to analyze resume. Please try again.'))
     } finally {
       setUploading(false)
     }

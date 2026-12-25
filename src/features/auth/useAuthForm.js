@@ -12,19 +12,21 @@ function parseError(err) {
 
   const { status, data } = err.response
   const issue = data?.errors?.[0]
-  const serverMsg = [issue?.msg, issue, data?.message, data?.error].find(value => typeof value === 'string')
-  if (issue && status < 500) return { message: serverMsg || 'Validation error.', field: issue.param || issue.path }
+  if (issue && [400, 422].includes(status)) {
+    const field = issue.param || issue.path
+    return { message: 'Check the highlighted field and try again.', field: ['name', 'email', 'password'].includes(field) ? field : null }
+  }
 
-  if (status === 401) return { message: serverMsg || 'Incorrect email or password.', field: 'password' }
-  if (status === 403) return { message: serverMsg || 'Your account has been suspended.' }
-  if (status === 404) return { message: serverMsg || 'No account found with that email address.', field: 'email' }
-  if (status === 400) return { message: serverMsg || 'Please check your input and try again.', field: null }
-  if (status === 409) return { message: serverMsg || 'An account with this email already exists.', field: 'email' }
-  if (status === 422) return { message: serverMsg || 'Invalid input. Check all fields and try again.', field: null }
-  if (status === 429) return { message: serverMsg || 'Too many requests. Please wait a moment.', field: null }
+  if (status === 401) return { message: 'Incorrect email or password.', field: 'password' }
+  if (status === 403) return { message: 'You do not have permission to sign in.' }
+  if (status === 404) return { message: 'Incorrect email or password.', field: 'email' }
+  if (status === 400) return { message: 'Please check your input and try again.', field: null }
+  if (status === 409) return { message: 'An account with this email already exists.', field: 'email' }
+  if (status === 422) return { message: 'Invalid input. Check all fields and try again.', field: null }
+  if (status === 429) return { message: 'Too many requests. Please wait a moment.', field: null }
   if (status >= 500) return { message: 'Server error. Please try again in a moment.', field: null }
 
-  return { message: serverMsg || 'Something went wrong. Please try again.', field: null }
+  return { message: 'Something went wrong. Please try again.', field: null }
 }
 
 export function useAuthForm(register) {

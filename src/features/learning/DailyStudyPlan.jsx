@@ -1,3 +1,4 @@
+import { safeLink } from '../../shared/safeLink'
 import { ErrorState, LoadingState } from '../../shared/ui/Feedback'
 import { m as motion } from 'framer-motion'
 import { getDailyPlan } from '../../api/agents'
@@ -43,11 +44,11 @@ function TimeBlock({ block, index, total }) {
           </div>
           <p className="text-gray-900 dark:text-white font-semibold text-sm">{block.topic}</p>
           <p className="text-gray-500 dark:text-gray-400 text-xs">Goal: {block.goal}</p>
-          {block.resource && (
+          {typeof block.resource === 'string' && block.resource && (
             <p className="text-xs">
               <span className="text-gray-500">Resource: </span>
               <a
-                href={block.resource.startsWith('http') ? block.resource : `https://${block.resource}`}
+                href={safeLink(block.resource, true)}
                 target="_blank"
                 rel="noreferrer"
                 className="text-violet-700 dark:text-violet-300 hover:opacity-80 underline underline-offset-2 break-all"

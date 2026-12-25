@@ -1,3 +1,4 @@
+import { safeLink } from '../../shared/safeLink'
 import KnowledgeBase from './KnowledgeBase'
 import { useState } from 'react'
 import Documents from './Documents'
@@ -53,7 +54,7 @@ function Message({ msg }) {
                 pre: ({ children }) => <pre className="my-2 overflow-x-auto rounded-lg bg-gray-900 p-3 text-gray-100">{children}</pre>,
                 code: ({ children }) => <code className="font-mono text-xs">{children}</code>,
                 a: ({ href, children }) => (
-                  <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:opacity-80">{children}</a>
+                  <a href={safeLink(href)} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:opacity-80">{children}</a>
                 ),
               }}
             >

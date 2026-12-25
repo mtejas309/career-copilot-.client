@@ -106,7 +106,7 @@ export default function Roadmap() {
       setRoadmap(res.data)
       setProvider(res.data?.provider || null)
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to generate roadmap. Upload your resume first.')
+      setError(apiMessage(err, 'Failed to generate roadmap. Upload your resume first.'))
     } finally {
       setGenerating(false)
     }

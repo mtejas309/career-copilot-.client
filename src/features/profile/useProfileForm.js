@@ -1,3 +1,4 @@
+import { apiMessage } from '../../api/errors'
 import { useState, useEffect } from 'react'
 import { getProfile, updateProfile } from '../../api/profile'
 import { useAuth } from '../../context/authContextValue'
@@ -67,7 +68,7 @@ export function useProfileForm() {
       })
       notify('Profile saved successfully ✓')
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to save profile.')
+      setError(apiMessage(err, 'Failed to save profile.'))
     } finally {
       setSaving(false)
     }
