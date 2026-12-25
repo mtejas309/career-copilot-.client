@@ -47,7 +47,14 @@ function Fields({ value, depth = 0 }: { value: unknown; depth?: number }) {
           return (
             <div key={key}>
               <dt className="sr-only">Job search</dt>
-              <dd>
+              <dd className="flex flex-wrap gap-3">
+                <Link
+                  className={link}
+                  to="/dashboard/jobs"
+                  state={{ search: new URL(item).search }}
+                >
+                  Use these terms on job boards
+                </Link>
                 <a className={link} target="_blank" rel="noopener noreferrer" href={item}>
                   Search LinkedIn jobs <ArrowUpRight className="inline" size={15} />
                 </a>

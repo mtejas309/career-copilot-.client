@@ -61,7 +61,11 @@ Open AI Workflows at /dashboard/workflows. For example, choose Daily study plan 
 
 GET /agents/runs supplies up to 30 recent summaries. A failed run or one unchanged for five minutes can resume through POST /agents/runs/{id}/retry up to three attempts total. A network error while checking progress only requires a refresh. With chat disabled, past runs are still readable. Browser tests use synthetic API responses and do not verify live model quality.
 
-Jobs uses a local text checklist and keyword coverage. It links to LinkedIn for listings. Application tracking and interview history use account-specific browser storage. These records do not sync across devices. Roadmap progress, daily planning, career recommendations and interview evaluation use existing backend services.
+### Phase 8 career tools
+
+Jobs and Progress uses authenticated /career endpoints. Search reads public Greenhouse postings from three employer boards. Tracking stores a job on the signed-in account. Users apply separately. Earlier browser jobs stay local unless the user copies one. The comparison form sends text to the backend for a heuristic estimate, with an optional fallback to the latest uploaded resume. The saved report includes skill terms and section checks. The progress cards count all roadmap goals and saved interview summaries.
+
+Daily Study Plan retrieves the last 30 saved plans and explicitly generates the current day on request. Completion and optional reminder time persist on the server. The reminder appears inside the open dashboard in local browser time until the plan is complete or the reminder is cleared. The mock interview screen can opt in to saving the role, score and generated summary. Existing local scores remain separate. Per-answer evaluation stays in the active session.
 
 ## Phase 7 incremental TypeScript migration
 

@@ -1,4 +1,5 @@
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { StudyReminder } from '../features/learning/StudyReminder'
 import Sidebar from './Sidebar'
 import AiPanel from '../features/chat/AiPanel'
 import Header from './Header'
@@ -26,6 +27,7 @@ function Layout() {
       >
         <Header mobile={mobile} />
         <main key={location.pathname} id="content" tabIndex={-1} className="flex-1 overflow-auto">
+          <StudyReminder />
           <Outlet />
         </main>
       </div>

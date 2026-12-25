@@ -1,3 +1,4 @@
+import { useCareer, useCareerWrite } from '../../api/career'
 import { useAuth } from '../../context/authContextValue'
 import { readList, saveList } from '../../shared/records'
 import { aiErrorMessage } from '../../api/aiErrorMessage'
@@ -309,6 +310,8 @@ export default function MockInterview() {
   const { user } = useAuth()
   const key = 'interviews:' + user.id
   const [history, setHistory] = useState(() => readList(key))
+  const records = useCareer('interviews')
+  const remove = useCareerWrite('interviews')
   const [remember, setRemember] = useState(false)
   function storeHistory(next) {
     if (saveList(key, next)) setHistory(next)
@@ -359,13 +362,12 @@ export default function MockInterview() {
     setError('')
     try {
       const res = await getInterviewSummary({
+        save: remember, role: session.role,
         questions: allAnswers.map((a) => a.question),
         answers: allAnswers.map((a) => a.answer),
       })
       setSummary(res.data)
-      if (remember && Number.isFinite(res.data.overallScore)) {
-        storeHistory([{ date: Date.now(), role: session.role, score: res.data.overallScore }, ...history].slice(0, 50))
-      }
+      if (remember) void records.refetch()
       setStep('summary')
     } catch (err) {
       setSummaryFailed(true)
@@ -394,9 +396,17 @@ export default function MockInterview() {
       )}
 
       {step === 'start' && <div className="surface mb-4 p-4 text-sm">
-        <label><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Save this score on this browser after logout</label>
+        <label><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Save this score and summary to my account</label>
+ {records.isError&&<p role="alert">Saved interviews unavailable.</p>}
+ {remove.isError&&<p role="alert">Could not delete interview.</p>}
+ {records.data?.map(({id,createdAt,role,score,result})=><details className="mt-3" key={id}>
+ <summary className="cursor-pointer">{new Date(createdAt).toLocaleDateString()} - {role} - {score}/100</summary>
+ <p>{result.summary}</p><p>Strengths: {result.strongAreas.join(', ')}</p><p>Practice: {result.weakAreas.join(', ')}</p>
+ <ul>{result.topRecommendations.map((r,i)=><li key={i}>{r}</li>)}</ul>
+ <button className="underline" disabled={remove.isPending} onClick={()=>{if(window.confirm('Delete saved summary?'))remove.mutate({method:'delete',id})}}>Delete summary</button>
+ </details>)}
         {history.length > 0 && <details>
-          <summary>Past scores ({history.length})</summary>
+          <summary>Previous browser scores ({history.length})</summary>
           {history.map(item => <p key={item.date}>{new Date(item.date).toLocaleDateString()} - {item.role} - {item.score}/100</p>)}
           <button className="underline" onClick={() => storeHistory([])}>Clear saved scores</button>
         </details>}
