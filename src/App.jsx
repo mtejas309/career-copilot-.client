@@ -1,3 +1,4 @@
+import ConnectionStatus from './shared/ui/ConnectionStatus'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queries } from './api/query'
 import ErrorBoundary from './shared/ui/ErrorBoundary'
@@ -94,11 +95,12 @@ export default function App() {
       <ThemeProvider>
         <QueryClientProvider client={queries}>
           <AuthProvider>
-          <BrowserRouter>
-            <ToastProvider>
-              <AnimatedRoutes />
-            </ToastProvider>
-          </BrowserRouter>
+            <BrowserRouter>
+              <ToastProvider>
+                <ConnectionStatus />
+                <AnimatedRoutes />
+              </ToastProvider>
+            </BrowserRouter>
           </AuthProvider>
         </QueryClientProvider>
       </ThemeProvider>

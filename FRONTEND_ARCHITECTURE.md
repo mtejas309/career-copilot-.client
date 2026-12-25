@@ -13,7 +13,7 @@
 
 Login and Signup provide route entry points for AuthPage. useAuthForm handles submission, password clearing, session setup, navigation and validation feedback. FormField links a visible label to its input. Associate field-level errors using aria-describedby.
 
-Chat and AiPanel each use useChat. It owns history, send and clear state for the mounted view. Pending history and mutations disable competing actions. Both views preserve messages after a failed clear. The hook does not maintain a cross-route cache.
+Chat and AiPanel each use useChat. It owns history, send and clear state for the mounted view. Pending history and mutations disable competing actions. Both views preserve messages after a failed clear. The query client reuses fresh chat history between routes. Sending and clearing invalidate it.
 
 useProfileForm owns profile loading, tags and save operations. useAdminUsers owns dashboard data and mutations. DataTable accepts headers, rows and a renderRow callback. Return a tr with a stable key. Filtering runs before local pagination, which defaults to 20 rows. Key the table by filter to reset the page. The API still returns the entire list.
 
@@ -28,3 +28,12 @@ Use Skeleton for predictable layouts, LoadingState for longer waits, EmptyState 
 ## Verification
 
 Run npm test, npm run lint and npm run build with Node 24. Run npm run dev for manual checks. Check encrypted sign-in, refresh, logout cancellation with Escape, both chat views, profile save and admin search, pagination and cancellation using test data. Keep the frontend flag and backend encryption mode aligned.
+
+## Phase 3 API and session state
+
+- src/api/endpoints.js owns API paths. Axios applies a 90-second timeout, with a 10-second override for public-key requests. Auth submissions are never retried automatically.
+- src/api/queryClient.js owns the TanStack Query client. Queries use a 30-second freshness period by default. Mutations invalidate their resource family. Changes to resumes, profiles and roadmaps also invalidate career advice.
+- useAsync handles agent queries. readResource shares other in-flight reads. Pass the component's AbortSignal and abort on cleanup. The transport is cancelled only after the last reader leaves. Form drafts remain local to their screens.
+- AuthContext exposes the current session from the query cache. A failed session check offers manual retry or sign-out. A 401 matching the current bearer token clears the session and cache. Protected navigation preserves the intended dashboard URL for login.
+- Session transitions clear cached data. Other tabs reload on token changes. The current backend provides bearer tokens only. Cookie sessions, token renewal and server-side logout would require coordinated backend changes.
+- Run npm test for encryption, pagination and query regressions. Verify cross-tab logout by opening a second authenticated dashboard tab and signing out in the first. The second should return to login.

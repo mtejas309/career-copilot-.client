@@ -26,7 +26,7 @@ export function createAuthService(client, flag, production) {
   return {
     signup: data => submit(endpoints.authSignup, data),
     login: data => submit(endpoints.authLogin, data),
-    getMe: () => client.get(endpoints.authMe),
+    getMe: signal => client.get(endpoints.authMe, { signal }),
   }
 }
 
