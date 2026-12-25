@@ -7,6 +7,7 @@ import { m as motion } from 'framer-motion'
 import { useMotion } from '../hooks/useMotion'
 
 const PAGE_META = {
+  '/dashboard/jobs': { title: 'Jobs & Progress' },
   '/dashboard/daily-plan': { title: 'Daily Study Plan' },
   '/dashboard/career-path': { title: 'Career Path' },
   '/dashboard/interview': { title: 'Mock Interview' },
