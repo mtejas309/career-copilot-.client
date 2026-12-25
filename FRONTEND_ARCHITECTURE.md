@@ -80,3 +80,10 @@ Run npm run check with Node 24 and Chrome installed. It runs ESLint, type checki
 Session guards wait for verification and require a user ID. Admin routes require the admin role. The backend remains responsible for authorization. Axios restricts requests to the configured API origin and path, requires HTTPS in production and omits bearer credentials from public authentication routes. Expired sessions clear credentials and cached data only when the failing request used the current token.
 
 Bearer tokens remain in localStorage for the existing backend and cross-tab session contract. Scripts on this origin can read them. Moving to HttpOnly cookies requires a coordinated backend change. Keep raw API diagnostics out of the UI. Chat skips raw HTML and images, and external resource links allow only HTTP or HTTPS without embedded credentials.
+
+
+### Phase 8.1 - New-account behavior
+
+Dashboard first checks the saved roadmap, then checks the latest resume when there are no goals. Both GET requests can return HTTP 200 with JSON null. A new account sees the upload prompt. A saved resume with analysisJson null gets a retry action. A genuine request error stays visible. Collection endpoints still return arrays and missing goal IDs still return 404.
+
+Run npm run check for browser fixtures covering empty accounts, pending analysis and a database outage. For a full encrypted account journey, run the frontend on localhost port 5173 with encryption enabled and use npm run test:journey in the sibling backend. That test directs API calls to an isolated Express instance and rolls back the local database transaction.

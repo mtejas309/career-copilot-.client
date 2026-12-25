@@ -52,8 +52,8 @@ function useSaved(url, enabled = true) {
 function NextStep() {
   const plan = useSaved(endpoints.roadmap)
   const progress = goalProgress(plan.data)
-  const resume = useSaved(endpoints.resumeAnalysis, (plan.isSuccess || plan.error?.response?.status === 404) && !progress.total)
-  const failed = (progress.total ? [plan] : [plan, resume]).filter(q => q.isError && q.error.response?.status !== 404)
+  const resume = useSaved(endpoints.resumeAnalysis, plan.isSuccess && !progress.total)
+  const failed = (progress.total ? [plan] : [plan, resume]).filter(q => q.isError)
   if (failed.length) return (
     <div className="surface p-5" role="alert">
       Unable to load saved progress. <button className="underline" onClick={() => failed.forEach(q => q.refetch())}>Try again</button>

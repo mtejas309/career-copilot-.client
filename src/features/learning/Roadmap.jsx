@@ -89,7 +89,7 @@ export default function Roadmap() {
         setProvider(res.data?.provider || null)
       })
       .catch(err => {
-        if (active && err.response?.status !== 404) setError(apiMessage(err, 'Unable to load your roadmap.'))
+        if (active) setError(apiMessage(err, 'Unable to load your roadmap.'))
       })
       .finally(() => { if (active) setLoading(false) })
     return () => {

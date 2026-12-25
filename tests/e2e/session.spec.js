@@ -32,7 +32,9 @@ test.beforeEach(async ({ page }) => {
       ])
     if (path === '/api/agents/providers')
       return reply({ chatEnabled: false, embeddingsEnabled: false, providers: [] })
-    if (path === '/api/documents') return reply([])
+    if (path === '/api/documents' || path === '/api/career/plans') return reply([])
+    if (path === '/api/resume/analysis' || path === '/api/roadmap')
+      return route.fulfill({ status: 200, contentType: 'application/json', body: 'null' })
     return reply({}, 404)
   })
 })
@@ -100,4 +102,28 @@ test('server error details stay out of the login form', async ({ page }) => {
   await submit(page)
   await expect(page.getByText('Please check your input and try again.')).toBeVisible()
   await expect(page.getByText('internal diagnostic')).toHaveCount(0)
+})
+
+test('new account sees upload and roadmap prompts, pending analysis remains distinct', async ({
+  page,
+}) => {
+  await page.goto('/signup')
+  await page.locator('input[name=name]').fill(user.name)
+  await submit(page)
+  await expect(page.getByText('Start with your resume')).toBeVisible()
+  await page.getByRole('link', { name: 'Upload resume' }).click()
+  await expect(page.getByText('Drop your resume here')).toBeVisible()
+  await expect(page.getByText(/analysis is pending/)).toHaveCount(0)
+  await page.goto('/dashboard/roadmap')
+  await expect(page.getByText('No roadmap yet')).toBeVisible()
+  await page.route('http://localhost:5174/api/resume/analysis', (route) =>
+    route.fulfill({ json: { id: 1, analysisJson: null, aiUnavailable: true } }),
+  )
+  await page.goto('/dashboard/resume')
+  await expect(page.getByText(/analysis is pending/)).toBeVisible()
+  await page.route('http://localhost:5174/api/roadmap', (route) =>
+    route.fulfill({ status: 503, json: { error: 'Unavailable' } }),
+  )
+  await page.goto('/dashboard')
+  await expect(page.getByText(/Unable to load saved progress/)).toBeVisible()
 })

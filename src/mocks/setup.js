@@ -138,7 +138,7 @@ const mockRoadmap = {
 const goalMap = {}
 mockRoadmap.weeks.forEach((w) => w.goals.forEach((g) => { goalMap[g.id] = g }))
 
-mock.onGet('/roadmap').reply(404, { error: 'No roadmap found' })
+mock.onGet('/roadmap').reply(200, 'null')
 mock.onPost('/roadmap/generate').reply(201, mockRoadmap)
 mock.onPatch(/\/roadmap\/goals\/\d+/).reply((config) => {
   const id = Number(config.url.split('/').pop())
