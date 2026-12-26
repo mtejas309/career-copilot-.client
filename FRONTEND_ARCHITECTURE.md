@@ -101,3 +101,7 @@ The frontend check passed with 22 logic, 10 UI and 10 browser tests plus product
 ## Phase 9.2 AI usage (2026-12-26)
 
 The shared API message helper distinguishes the daily AI allowance response from short rate limits. A daily 429 explains the midnight UTC reset. The server counts provider attempts per account, including retries and embeddings. The client does not guess the balance. All 22 frontend logic tests passed.
+
+## Phase 9.3 verification (2026-12-26)
+
+The updated lockfile passed npm audit with zero reported vulnerabilities at this revision. CI now audits dependencies with a high-severity failure threshold and runs logic and UI tests before lint and build. Locally the production build, 22 logic tests, 10 UI tests and 10 Playwright cases passed. A separate Chrome check rendered the login form against the existing Vite server. Hosted CI and production cookie behavior have not been exercised.
