@@ -175,7 +175,11 @@ const REPLIES = {
 
 const DEFAULT_REPLY = "Based on your profile and roadmap, I'd suggest focusing on TypeScript this week — it's the biggest gap between your current skills and your senior engineer goal. Want me to break down a study plan for it?"
 
-mock.onGet('/chat/history').reply(200, chatHistory)
+mock.onGet(/^\/chat\/history(?:\?|$)/).reply(({ url }) => {
+  const params = new URL(url, 'http://localhost').searchParams
+  const end = Number(params.get('before')) || Infinity
+  return [200, chatHistory.filter(row => row.id < end).slice(-Number(params.get('recent')))]
+})
 
 mock.onPost('/chat/message').reply((config) => {
   const { content } = JSON.parse(config.data)

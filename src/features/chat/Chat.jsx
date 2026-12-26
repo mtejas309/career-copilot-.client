@@ -1,6 +1,7 @@
+import OlderMessages from './OlderMessages'
 import { safeLink } from '../../shared/safeLink'
 import KnowledgeBase from './KnowledgeBase'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import Documents from './Documents'
 import { retrieve } from './retrieval'
 import { useToast } from '../../hooks/useToast'
@@ -82,6 +83,8 @@ function Message({ msg }) {
   )
 }
 
+const ChatMessage = memo(Message)
+
 const STARTER_PROMPTS = [
   'What should I focus on this week?',
   'Review my roadmap progress',
@@ -95,7 +98,7 @@ export default function Chat() {
   const { user } = useAuth()
   const {
     messages, input, setInput, loading, busy, historyLoaded, historyError,
-    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast, isEmpty,
+    logRef, hasMore, paging, loadOlder, bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast, isEmpty,
   } = useChat(enabled ? docs : [])
 
   return (
@@ -128,7 +131,8 @@ export default function Chat() {
       )}
 
       {/* Messages */}
-      <div role="log" aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+      <div ref={logRef} style={{ overflowAnchor: "none" }} role="log" aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+        {hasMore && <OlderMessages busy={busy} paging={paging} loadOlder={loadOlder} />}
         {!historyLoaded && (
           <div className="flex justify-center">
             <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
@@ -167,7 +171,7 @@ export default function Chat() {
 
         <AnimatePresence>
           {messages.map((msg, i) => (
-            <Message key={msg.id ?? i} msg={msg} />
+            <ChatMessage key={msg.id ?? i} msg={msg} />
           ))}
         </AnimatePresence>
 

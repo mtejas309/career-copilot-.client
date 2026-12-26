@@ -13,7 +13,7 @@
 
 Login and Signup provide route entry points for AuthPage. useAuthForm handles submission, password clearing, session setup, navigation and validation feedback. FormField links a visible label to its input. Associate field-level errors using aria-describedby.
 
-Chat and AiPanel each use useChat. It owns history, send and clear state for the mounted view. Pending history and mutations disable competing actions. Both views preserve messages after a failed clear. The query client reuses fresh chat history between routes. Sending and clearing invalidate it.
+Chat and AiPanel each use useChat. It owns paged history, send and clear state for the mounted view. Both screens load the latest 40 messages and support older pages. Pending history and mutations disable competing actions. Both views preserve messages after a failed clear. The query client reuses fresh chat history between routes. Sending and clearing invalidate it.
 
 useProfileForm owns profile loading, tags and save operations. useAdminUsers owns dashboard data and mutations. DataTable accepts headers, rows and a renderRow callback. Return a tr with a stable key. DataTable supports server pagination and defaults to local pagination for filtered results.
 
@@ -105,3 +105,9 @@ The shared API message helper distinguishes the daily AI allowance response from
 ## Phase 9.3 verification (2026-12-26)
 
 The updated lockfile passed npm audit with zero reported vulnerabilities at this revision. CI now audits dependencies with a high-severity failure threshold and runs logic and UI tests before lint and build. Locally the production build, 22 logic tests, 10 UI tests and 10 Playwright cases passed. A separate Chrome check rendered the login form against the existing Vite server. Hosted CI and production cookie behavior have not been exercised.
+
+## Phase 10 performance (2026-12-26)
+
+The chat API helper requests recent=41 and displays the latest 40 records. An extra result indicates another page. Load older messages supplies the oldest displayed ID as before and prepends results. The useChat hook adjusts scrollTop using the change in log height. Automatic scrolling follows the newest message, so prepending older pages leaves the reader in place. Memoized message components avoid repeat rendering of unchanged message objects. Clearing the conversation also resets paging.
+
+The local frontend check passed 22 logic tests, 10 UI tests, 12 browser cases and the production build. Browser fixtures verified 83 messages in both AI Mentor and the wide dashboard. The backend performance report records a synthetic 2,000-message initial body reduction of 97.9%. This measures HTTP payload, not a guaranteed browser render speed or hosted latency.

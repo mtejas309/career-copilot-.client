@@ -1,6 +1,6 @@
 import { retrieve, withSources } from './retrieval'
 import { aiErrorMessage } from '../../api/aiErrorMessage'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { sendMessage, getChatHistory, clearChatHistory } from '../../api/chat'
 
 export function useChat(documents = []) {
@@ -10,7 +10,12 @@ export function useChat(documents = []) {
   const [loading, setLoading] = useState(false)
   const [historyLoaded, setHistoryLoaded] = useState(false)
   const [clearing, setClearing] = useState(false)
-  const busy = loading || clearing || !historyLoaded
+  const [hasMore, setHasMore] = useState(false)
+  const [paging, setPaging] = useState(false)
+  const logRef = useRef(null)
+  const olderRequest = useRef(null)
+  const priorHeight = useRef(null)
+  const busy = paging || loading || clearing || !historyLoaded
   const bottomRef = useRef()
   const messageSequence = useRef(0)
   const textareaRef = useRef()
@@ -19,18 +24,51 @@ export function useChat(documents = []) {
     const controller = new AbortController()
     let active = true
     getChatHistory(controller.signal)
-      .then(({ data }) => { if (active) setMessages(data || []) })
+      .then(({ page, hasMore }) => {
+        if (!active) return
+        setMessages(page)
+        setHasMore(hasMore)
+      })
       .catch(() => { if (active) setHistoryError('Unable to load chat history. Refresh to try again.') })
       .finally(() => { if (active) setHistoryLoaded(true) })
     return () => {
       active = false
       controller.abort()
+      olderRequest.current?.abort()
     }
   }, [])
 
+  async function loadOlder() {
+    if (busy || !hasMore || olderRequest.current) return
+    const controller = new AbortController()
+    olderRequest.current = controller
+    setPaging(true)
+    setHistoryError('')
+    try {
+      const { page, hasMore } = await getChatHistory(controller.signal, messages[0].id)
+      if (controller.signal.aborted) return
+      priorHeight.current = logRef.current.scrollHeight
+      setHasMore(hasMore)
+      setMessages(previous => [...page, ...previous])
+    } catch {
+      if (!controller.signal.aborted) setHistoryError('Unable to load earlier messages. Try again.')
+    } finally {
+      olderRequest.current = null
+      if (!controller.signal.aborted) setPaging(false)
+    }
+  }
+
+  useLayoutEffect(() => {
+    if (priorHeight.current === null) return
+    const log = logRef.current
+    log.scrollTop += log.scrollHeight - priorHeight.current
+    priorHeight.current = null
+  }, [messages])
+
+  const newest = messages.at(-1)
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-  }, [messages, loading])
+  }, [newest, loading])
 
   const handleSend = async (text) => {
     const content = text || input.trim()
@@ -76,6 +114,7 @@ export function useChat(documents = []) {
     try {
       await clearChatHistory()
       setHistoryError('')
+      setHasMore(false)
       setMessages([])
     } catch {
       setHistoryError('Unable to clear chat history. Please try again.')
@@ -93,7 +132,7 @@ export function useChat(documents = []) {
 
   return {
     messages, input, setInput, loading, busy, historyLoaded, historyError,
-    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast,
+    logRef, hasMore, paging, loadOlder, bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast,
     isEmpty: historyLoaded && !historyError && messages.length === 0,
   }
 }

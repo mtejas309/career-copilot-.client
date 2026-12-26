@@ -168,3 +168,33 @@ test('download and remove a saved resume without exposing storage credentials', 
   await expect(page.getByText('Saved resumes (1)')).toHaveCount(0)
   await expect(page.getByText('Drop your resume here')).toBeVisible()
 })
+
+for (const view of ['/dashboard/chat', '/dashboard']) {
+  test('long chats preserve reading position on ' + view, async ({ page }) => {
+    const history = Array.from({ length: 83 }, (_, index) => ({
+      id: index + 1,
+      role: 'user',
+      content: 'Turn number ' + (index + 1),
+    }))
+    await page.route('**/api/chat/history**', (route) => {
+      const params = new URL(route.request().url()).searchParams
+      expect(params.get('recent')).toBe('41')
+      const end = Number(params.get('before')) || Infinity
+      return route.fulfill({ json: history.filter((item) => item.id < end).slice(-41) })
+    })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(view)
+    await submit(page)
+    const log = page.getByRole('log')
+    const older = page.getByRole('button', { name: 'Load older messages' })
+    await expect(log.getByText(/^Turn number /)).toHaveCount(40)
+    await expect(log.getByText('Turn number 83')).toBeInViewport()
+    await older.click()
+    await expect(log.getByText(/^Turn number /)).toHaveCount(80)
+    await expect(log.getByText('Turn number 44', { exact: true })).toBeInViewport()
+    await older.click()
+    await expect(log.getByText(/^Turn number /)).toHaveCount(83)
+    await expect(older).toHaveCount(0)
+    await expect(log.getByText(/^Turn number /)).toHaveText(history.map((item) => item.content))
+  })
+}

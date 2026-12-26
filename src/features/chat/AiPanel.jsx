@@ -1,3 +1,4 @@
+import OlderMessages from './OlderMessages'
 import { memo } from 'react'
 import { useChat } from './useChat'
 import { useAuth } from '../../context/authContextValue'
@@ -6,7 +7,7 @@ import { m as motion, AnimatePresence } from 'framer-motion'
 import { SkeletonChatMessage } from '../../shared/ui/Skeleton'
 import { useMotion } from '../../hooks/useMotion'
 
-function Message({ msg }) {
+function MessageContent({ msg }) {
   const isUser = msg.role === 'user'
   const { springs, reduced } = useMotion()
   return (
@@ -40,13 +41,15 @@ const STARTERS = [
   'Suggest resources',
 ]
 
+const Message = memo(MessageContent)
+
 const AiPanel = memo(function AiPanel() {
   const { user } = useAuth()
   const { springs, reduced } = useMotion()
   const firstName = user?.name?.split(' ')[0] || 'there'
   const {
     messages, input, setInput, loading, busy, historyLoaded, historyError,
-    bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast, isEmpty,
+    logRef, hasMore, paging, loadOlder, bottomRef, textareaRef, handleSend, handleClear, handleKeyDown, retryLast, isEmpty,
   } = useChat()
 
   return (
@@ -81,7 +84,8 @@ const AiPanel = memo(function AiPanel() {
       )}
 
       {/* Messages */}
-      <div role="log" aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <div ref={logRef} style={{ overflowAnchor: "none" }} role="log" aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 space-y-3">
+        {hasMore && <OlderMessages busy={busy} paging={paging} loadOlder={loadOlder} />}
         {!historyLoaded && (
           <div className="space-y-3 pt-2">
             <SkeletonChatMessage />
