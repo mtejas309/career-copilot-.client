@@ -1,3 +1,4 @@
+import BrandMark, { Wordmark } from '../shared/ui/BrandMark'
 import { useState, memo } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/authContextValue'
@@ -5,7 +6,7 @@ import { useSidebar } from '../context/sidebarContextValue'
 import LogoutModal from '../features/auth/LogoutModal'
 import {
   Briefcase, LayoutDashboard, FileText, Map, MessageSquare,
-  User, LogOut, Zap, ShieldCheck, ChevronLeft, ChevronRight,
+  User, LogOut, ShieldCheck, ChevronLeft, ChevronRight,
   Workflow, Target, CalendarDays, TrendingUp, Mic,
 } from 'lucide-react'
 
@@ -76,11 +77,9 @@ const Sidebar = memo(function Sidebar({ mobile = false }) {
       >
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-4 py-5 border-b border-gray-100 dark:border-gray-800/80">
-          <div className="w-8 h-8 bg-linear-to-br from-violet-500 to-violet-700 rounded-xl flex items-center justify-center shadow-lg shadow-violet-900/50 shrink-0">
-            <Zap size={15} className="text-white" />
-          </div>
+          <BrandMark label={collapsed ? "Roleward" : ""} />
           <div className={`overflow-hidden transition-all duration-300 ${collapsed ? 'w-0 opacity-0' : 'w-36 opacity-100'}`}>
-            <p className="text-gray-900 dark:text-white font-bold text-sm leading-none whitespace-nowrap">CareerCopilot</p>
+            <Wordmark className="block text-lg leading-none" />
             <p className="text-violet-600 dark:text-violet-400 text-xs mt-0.5 whitespace-nowrap">AI Career Assistant</p>
           </div>
         </div>

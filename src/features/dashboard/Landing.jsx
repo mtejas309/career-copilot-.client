@@ -1,3 +1,4 @@
+import BrandMark, { Wordmark } from '../../shared/ui/BrandMark'
 import { Link } from 'react-router-dom'
 import { m as motion } from 'framer-motion'
 import { useMotion } from '../../hooks/useMotion'
@@ -56,8 +57,8 @@ export default function Landing() {
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-2xl">⚡</span>
-            <span className="font-bold text-base sm:text-xl">CareerCopilot</span>
+            <BrandMark size={36} />
+            <Wordmark className="text-lg sm:text-xl" />
           </div>
           <div className="flex items-center gap-3">
             <Link to="/login" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm transition-colors">
@@ -78,7 +79,7 @@ export default function Landing() {
             className="inline-flex items-center gap-2 bg-violet-50 dark:bg-violet-950 border border-violet-200 dark:border-violet-800 text-violet-600 dark:text-violet-300 text-sm px-4 py-1.5 rounded-full mb-8"
           >
             <span className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-pulse" />
-            Your personal AI career copilot
+            From skills to your next role.
           </motion.div>
 
           <motion.h1
@@ -243,7 +244,8 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-gray-200 dark:border-gray-800 px-6 py-8 text-center text-gray-600 dark:text-gray-400 text-sm">
-        <p>© {new Date().getFullYear()} CareerCopilot</p>
+        <BrandMark size={28} className="mx-auto mb-2" />
+        <p>© {new Date().getFullYear()} Roleward</p>
       </footer>
     </div>
   )

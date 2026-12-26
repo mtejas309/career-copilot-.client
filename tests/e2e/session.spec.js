@@ -198,3 +198,21 @@ for (const view of ['/dashboard/chat', '/dashboard']) {
     await expect(log.getByText(/^Turn number /)).toHaveText(history.map((item) => item.content))
   })
 }
+
+test('Roleward branding and browser icons load on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  await expect(page).toHaveTitle('Roleward')
+  await expect(page.getByText('From skills to your next role.')).toBeVisible()
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
+    'href',
+    '/roleward.svg',
+  )
+  for (const route of ['/login', '/signup']) {
+    await page.goto(route)
+    await expect(page.getByRole('link', { name: 'Roleward' })).toBeVisible()
+    const mark = page.locator('img[src="/roleward.svg"]')
+    await expect(mark).toBeVisible()
+    expect(await mark.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+})

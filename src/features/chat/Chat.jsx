@@ -1,3 +1,4 @@
+import BrandMark from '../../shared/ui/BrandMark'
 import OlderMessages from './OlderMessages'
 import { safeLink } from '../../shared/safeLink'
 import KnowledgeBase from './KnowledgeBase'
@@ -30,9 +31,7 @@ function Message({ msg }) {
       className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}
     >
       {!isUser && (
-        <div className="w-8 h-8 rounded-full bg-violet-700 flex items-center justify-center text-sm mr-3 shrink-0 mt-0.5">
-          ⚡
-        </div>
+        <BrandMark className="mr-3 mt-0.5" />
       )}
       <div className="flex flex-col items-start min-w-0 max-w-[82%] sm:max-w-[75%]">
         <div
@@ -106,9 +105,7 @@ export default function Chat() {
       {/* Header */}
       <div className="border-b border-gray-200 dark:border-gray-800 px-3 sm:px-3 py-4 sm:px-6 flex items-center justify-between bg-white dark:bg-gray-950 transition-colors duration-300">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-violet-700 rounded-full flex items-center justify-center">
-            <span>⚡</span>
-          </div>
+          <BrandMark size={36} />
           <div>
             <p className="text-gray-900 dark:text-white font-semibold text-sm">AI Career Mentor</p>
             <p className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">
@@ -177,9 +174,7 @@ export default function Chat() {
 
         {loading && (
           <div className="flex justify-start mb-4">
-            <div className="w-8 h-8 rounded-full bg-violet-700 flex items-center justify-center text-sm mr-3 shrink-0">
-              ⚡
-            </div>
+            <BrandMark className="mr-3 mt-0.5" />
             <div className="bg-gray-100 dark:bg-gray-800 px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1">
               <span className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
               <span className="w-2 h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />

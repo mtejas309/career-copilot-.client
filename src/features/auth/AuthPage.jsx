@@ -1,3 +1,4 @@
+import BrandMark, { Wordmark } from '../../shared/ui/BrandMark'
 import PasswordField from './PasswordField'
 import { Link } from 'react-router-dom'
 import { m as motion } from 'framer-motion'
@@ -23,8 +24,8 @@ export default function AuthPage({ register = false }) {
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 text-gray-900 dark:text-white font-bold text-2xl mb-6">
-            <span className="text-2xl">⚡</span>
-            CareerCopilot
+            <BrandMark size={44} />
+            <Wordmark />
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{register ? 'Create your account' : 'Welcome back'}</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-2">{register ? 'Start your AI-powered career journey' : 'Log in to continue your journey'}</p>
