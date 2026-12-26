@@ -38,3 +38,33 @@ body {
 .dark ::-webkit-scrollbar-thumb { background: #374151; }
 ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+@theme {
+  --color-brand: var(--color-violet-600);
+}
+
+@layer components {
+  .surface {
+    @apply rounded-2xl border border-gray-200 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-white;
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 transition-colors focus:border-brand dark:border-gray-700 dark:bg-gray-800 dark:text-white;
+  }
+
+  .field-input[aria-invalid="true"] {
+    @apply border-red-500;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-violet-500);
+    outline-offset: 3px;
+  }
+}
+
+main { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
+}

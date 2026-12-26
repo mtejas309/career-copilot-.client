@@ -1,6 +1,6 @@
-# CareerCopilot — AI Career Assistant (Frontend)
+# Roleward — AI Career Assistant (Frontend)
 
-A personal AI career copilot that analyzes your resume, builds a personalized learning roadmap, and gives you an AI mentor that remembers your history.
+A personal AI career assistant that analyzes your resume, builds a personalized learning roadmap, and gives you an AI mentor that remembers your history.
 
 ---
 

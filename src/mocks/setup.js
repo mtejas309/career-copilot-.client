@@ -8,6 +8,8 @@ const MOCK_TOKEN = 'mock-token-abc123'
 
 // ── AUTH ──────────────────────────────────────────────────────────────────────
 
+mock.onPost('/auth/refresh').reply(200, { token: MOCK_TOKEN })
+mock.onPost('/auth/logout').reply(200, {})
 mock.onPost('/auth/signup').reply(201, { token: MOCK_TOKEN, user: MOCK_USER })
 
 mock.onPost('/auth/login').reply((config) => {
@@ -75,6 +77,7 @@ const mockResume = {
 
 mock.onPost('/resume/upload').reply(201, mockResume)
 mock.onGet('/resume/analysis').reply(200, mockResume)
+mock.onPost('/resume/retry').reply(200, mockResume)
 
 // ── ROADMAP ───────────────────────────────────────────────────────────────────
 
@@ -137,14 +140,18 @@ const mockRoadmap = {
 const goalMap = {}
 mockRoadmap.weeks.forEach((w) => w.goals.forEach((g) => { goalMap[g.id] = g }))
 
-mock.onGet('/roadmap').reply(404, { error: 'No roadmap found' })
+mock.onGet('/roadmap').reply(200, 'null')
 mock.onPost('/roadmap/generate').reply(201, mockRoadmap)
 mock.onPatch(/\/roadmap\/goals\/\d+/).reply((config) => {
   const id = Number(config.url.split('/').pop())
   const goal = goalMap[id]
   if (!goal) return [404, { error: 'Goal not found' }]
-  goal.completed = !goal.completed
-  goal.completedAt = goal.completed ? new Date().toISOString() : null
+  const { completed } = JSON.parse(config.data || '{}')
+  if (typeof completed !== 'boolean') return [400, { error: 'completed is required' }]
+  if (goal.completed !== completed) {
+    goal.completed = completed
+    goal.completedAt = completed ? new Date().toISOString() : null
+  }
   return [200, { ...goal }]
 })
 
@@ -168,7 +175,11 @@ const REPLIES = {
 
 const DEFAULT_REPLY = "Based on your profile and roadmap, I'd suggest focusing on TypeScript this week — it's the biggest gap between your current skills and your senior engineer goal. Want me to break down a study plan for it?"
 
-mock.onGet('/chat/history').reply(200, chatHistory)
+mock.onGet(/^\/chat\/history(?:\?|$)/).reply(({ url }) => {
+  const params = new URL(url, 'http://localhost').searchParams
+  const end = Number(params.get('before')) || Infinity
+  return [200, chatHistory.filter(row => row.id < end).slice(-Number(params.get('recent')))]
+})
 
 mock.onPost('/chat/message').reply((config) => {
   const { content } = JSON.parse(config.data)

@@ -1,0 +1,51 @@
+.roleward-home { background: #080812; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.roleward-home) { scroll-behavior: smooth; }
+}
+html:has(.roleward-home) {
+  --landing-header: 6.5rem;
+  scroll-padding-top: var(--landing-header);
+}
+@media (min-width: 48rem) {
+  html:has(.roleward-home) { --landing-header: 5rem; }
+}
+.roleward-home { padding-top: var(--landing-header); }
+.roleward-home #preview { scroll-margin-top: 1.5rem; }
+.roleward-home .glass-header {
+  background: linear-gradient(110deg, #16142cdb, #080812db 65%, #101829db);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 -1px #ffffff1c, 0 6px 28px #0002;
+}
+.roleward-home .glass-action {
+  background: linear-gradient(135deg, #b298ff55, #7748f044);
+  border: 1px solid #c9bbff66;
+  box-shadow: inset 0 1px #ffffff40, 0 4px 20px #7c49ef29;
+  transition: background-color .2s, border-color .2s;
+}
+.roleward-home .glass-action:hover {
+  background-color: #7448d866;
+  border-color: #d9cfff;
+  text-decoration: none;
+}
+.roleward-home .ink {
+  background: linear-gradient(100deg, #b79aff, #968cff 50%, #75efdb);
+  background-clip: text;
+  color: transparent;
+}
+.roleward-home .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 24px;
+  border-radius: 32px;
+  background: #7136df;
+  box-shadow: 0 6px 36px #7834ff40, inset 0 1px #ffffff50;
+  font-weight: 600;
+}
+.roleward-home .primary:hover { background: #8049eb; }
+.roleward-home a:hover { text-decoration: underline; }
+.roleward-home .plan-card {
+  background: linear-gradient(135deg, #18182e, #10101e);
+  border: 1px solid #ffffff24;
+  box-shadow: 0 24px 90px #0005, 0 0 140px #784bff24;
+}

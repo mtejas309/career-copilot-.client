@@ -1,6 +1,6 @@
-import { createContext, useContext, useState } from 'react'
+import { useState } from 'react'
 
-const SidebarContext = createContext(null)
+import { SidebarContext } from './sidebarContextValue'
 
 export function SidebarProvider({ children }) {
   const [collapsed, setCollapsed] = useState(false)
@@ -12,4 +12,3 @@ export function SidebarProvider({ children }) {
   )
 }
 
-export const useSidebar = () => useContext(SidebarContext)
