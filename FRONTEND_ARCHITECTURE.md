@@ -97,3 +97,7 @@ ResumeFiles lists account versions and refreshes the analysis after deletion. Kn
 AuthContext restores sessions through POST /auth/refresh followed by GET /auth/me. Login and signup return an access token valid for up to 15 minutes. Session expiry is fixed at seven days. The Axios client sends X-Session on refresh and logout, shares concurrent refreshes and retries an expired bearer once. Web Locks serialize cookie changes on supported browsers. A stale tab should reload on marker changes. Logout waits for server confirmation before clearing the query cache and navigating. A connection failure asks the user to retry.
 
 The frontend check passed with 22 logic, 10 UI and 10 browser tests plus production build. Chrome to local Express and PostgreSQL verified encrypted authentication and reload with synthetic users. HTTPS deployment still needs a real-browser check for cross-site cookie blocking. Existing users sign in again after the upgrade.
+
+## Phase 9.2 AI usage (2026-12-26)
+
+The shared API message helper distinguishes the daily AI allowance response from short rate limits. A daily 429 explains the midnight UTC reset. The server counts provider attempts per account, including retries and embeddings. The client does not guess the balance. All 22 frontend logic tests passed.
