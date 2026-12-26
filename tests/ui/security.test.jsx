@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { currentToken, changeSession } from '../../src/api/session'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, renderHook, act, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -94,7 +95,7 @@ it('updates media subscriptions and releases them on unmount', () => {
 it('limits bearer headers to the API and ignores stale unauthorized responses', async () => {
   const mock = new MockAdapter(api)
   try {
-    localStorage.setItem('token', 'first')
+    changeSession('first')
     mock.onGet('/auth/me').reply(200, {})
     mock.onPost('/auth/login').reply(401)
     await api.get('/auth/me')
@@ -104,17 +105,37 @@ it('limits bearer headers to the API and ignores stale unauthorized responses', 
     mock.onGet('/auth/public-key?refresh=1').reply(200, {})
     await api.get('/auth/public-key?refresh=1')
     expect(mock.history.get[1].headers.Authorization).toBeUndefined()
-    expect(localStorage.getItem('token')).toBe('first')
+    expect(currentToken()).toBe('first')
     await expect(api.get('https://example.invalid/test')).rejects.toThrow('Invalid API destination')
     await expect(api.get('/../other')).rejects.toThrow('Invalid API destination')
     expect(mock.history.get).toHaveLength(2)
     mock.onGet('/profile').reply(() => {
-      localStorage.setItem('token', 'second')
+      changeSession('second')
       return [401]
     })
     await expect(api.get('/profile')).rejects.toMatchObject({ response: { status: 401 } })
-    expect(localStorage.getItem('token')).toBe('second')
+    expect(currentToken()).toBe('second')
   } finally {
+    mock.restore()
+  }
+})
+
+it('shares one refresh across concurrent unauthorized calls and retries each once', async () => {
+  const mock = new MockAdapter(api)
+  try {
+    changeSession('old')
+    mock
+      .onGet('/profile')
+      .reply((config) => (config.headers.Authorization === 'Bearer new' ? [200, {}] : [401]))
+    mock.onPost('/auth/refresh').reply(200, { token: 'new' })
+    await Promise.all([api.get('/profile'), api.get('/profile')])
+    expect(mock.history.post).toHaveLength(1)
+    expect(mock.history.post[0].withCredentials).toBe(true)
+    expect(mock.history.post[0].headers['X-Session']).toBe('1')
+    expect(mock.history.get).toHaveLength(4)
+    expect(localStorage.getItem('token')).toBeNull()
+  } finally {
+    changeSession(null)
     mock.restore()
   }
 })

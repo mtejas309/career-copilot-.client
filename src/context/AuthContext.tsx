@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { queries } from '../api/query'
 import { endpoints } from '../api/endpoints'
+import { renew, revoke } from '../api/axios'
+import { marker, changeSession, currentToken } from '../api/session'
 import { getMe } from '../api/auth'
 import { apiMessage } from '../api/errors'
 import { AuthContext } from './authContextValue'
@@ -11,10 +13,11 @@ import { AuthContext } from './authContextValue'
 const sessionKey = [endpoints.authMe]
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [signedIn, setSignedIn] = useState(() => Boolean(localStorage.getItem('token')))
+  const [signedIn, setSignedIn] = useState(() => Boolean(localStorage.getItem(marker)))
   const session = useQuery<SessionUser>({
     queryKey: sessionKey,
     queryFn: async ({ signal }) => {
+      if (!currentToken()) await renew()
       const { data } = await getMe(signal)
       if (!data?.id) throw new Error('Missing session user')
       return data
@@ -24,8 +27,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
 
   useEffect(() => {
+    localStorage.removeItem('token')
     function syncSession(event: StorageEvent) {
-      if (event.storageArea === localStorage && (event.key === 'token' || event.key === null)) {
+      if (event.storageArea === localStorage && (event.key === marker || event.key === null)) {
         queries.clear()
         window.location.reload()
       }
@@ -36,16 +40,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function login(token: string, user: SessionUser) {
     if (!token || !user?.id) throw new Error('Invalid session response')
-    localStorage.setItem('token', token)
+    changeSession(token)
     queries.clear()
     queries.setQueryData(sessionKey, user)
     setSignedIn(true)
   }
 
-  function logout() {
-    localStorage.removeItem('token')
+  async function logout() {
+    try {
+      await revoke()
+    } catch {
+      window.alert('Sign out failed. Check your connection and try again.')
+      return false
+    }
+    changeSession(null)
     setSignedIn(false)
     queries.clear()
+    return true
   }
 
   const value: AuthState = {

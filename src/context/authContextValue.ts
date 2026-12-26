@@ -12,7 +12,7 @@ export interface AuthState {
   error: string
   retry: () => Promise<unknown>
   login: (token: string, user: SessionUser) => void
-  logout: () => void
+  logout: () => Promise<boolean>
 }
 export const AuthContext = createContext<AuthState | null>(null)
 export function useAuth(): AuthState {

@@ -202,7 +202,7 @@ export default function Workflows() {
     mutationFn: submitRun,
     onSuccess: async (row, body) => {
       await cache.cancelQueries({ queryKey: [runs, row.id] })
-      if (!input.current || !localStorage.getItem('token')) return
+      if (!input.current || !localStorage.getItem('cc-session')) return
       cache.setQueryData([runs, row.id], row)
       setParams({ run: String(row.id) })
       if (typeof body !== 'number') {

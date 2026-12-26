@@ -8,6 +8,7 @@ const { publicKey } = generateKeyPairSync('rsa', {
 const user = { id: 1, name: 'Sample User', email: 'sample@example.invalid', role: 'user' }
 
 test.beforeEach(async ({ page }) => {
+  let active = false
   await page.route('http://localhost:5174/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -17,7 +18,17 @@ test.beforeEach(async ({ page }) => {
     if (path === '/api/auth/login' || path === '/api/auth/signup') {
       if (request.postData().includes(user.email) || request.headers().authorization)
         return reply({}, 400)
+      active = true
       return reply({ user, token: 'test-session' })
+    }
+    if (path === '/api/auth/refresh') {
+      expect(request.headers()['x-session']).toBe('1')
+      return active ? reply({ token: 'test-session' }) : reply({}, 401)
+    }
+    if (path === '/api/auth/logout') {
+      expect(request.headers()['x-session']).toBe('1')
+      active = false
+      return reply({})
     }
     if (request.headers().authorization !== 'Bearer test-session') return reply({}, 401)
     if (path === '/api/auth/me') return reply(user)
@@ -89,7 +100,7 @@ test('signup and mobile navigation restrict admin access', async ({ page }) => {
 
 test('expired sessions clear credentials and redirect to login', async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('token', 'expired'))
+  await page.evaluate(() => localStorage.setItem('cc-session', 'expired'))
   await page.goto('/dashboard')
   await expect(page).toHaveURL(/login$/)
   expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull()

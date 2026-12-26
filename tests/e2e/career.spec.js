@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('token', 'career-session'))
+  await page.addInitScript(() => localStorage.setItem('cc-session', 'active'))
   const collections = { applications: [], plans: [], matches: [], interviews: [] }
   await page.route('http://localhost:5174/api/**', async (route) => {
     const req = route.request()
     const path = new URL(req.url()).pathname
+    if (path === '/api/auth/refresh') return route.fulfill({ json: { token: 'career-session' } })
     const reply = (json) => route.fulfill({ json })
     if (path === '/api/auth/me') return reply({ id: 1, name: 'Tester', role: 'user' })
     if (!path.startsWith('/api/career/')) return reply([])

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('token', 'workflow-session'))
+  await page.addInitScript(() => localStorage.setItem('cc-session', 'active'))
   await page.route('http://localhost:5174/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
+    if (path === '/api/auth/refresh') return route.fulfill({ json: { token: 'workflow-session' } })
     const json =
       path === '/api/auth/me'
         ? { id: 1, name: 'Test User', role: 'user' }

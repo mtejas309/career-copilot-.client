@@ -8,6 +8,8 @@ const MOCK_TOKEN = 'mock-token-abc123'
 
 // ── AUTH ──────────────────────────────────────────────────────────────────────
 
+mock.onPost('/auth/refresh').reply(200, { token: MOCK_TOKEN })
+mock.onPost('/auth/logout').reply(200, {})
 mock.onPost('/auth/signup').reply(201, { token: MOCK_TOKEN, user: MOCK_USER })
 
 mock.onPost('/auth/login').reply((config) => {

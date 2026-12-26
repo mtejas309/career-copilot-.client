@@ -79,7 +79,7 @@ Run npm run check with Node 24 and Chrome installed. It runs ESLint, type checki
 
 Session guards wait for verification and require a user ID. Admin routes require the admin role. The backend remains responsible for authorization. Axios restricts requests to the configured API origin and path, requires HTTPS in production and omits bearer credentials from public authentication routes. Expired sessions clear credentials and cached data only when the failing request used the current token.
 
-Bearer tokens remain in localStorage for the existing backend and cross-tab session contract. Scripts on this origin can read them. Moving to HttpOnly cookies requires a coordinated backend change. Keep raw API diagnostics out of the UI. Chat skips raw HTML and images, and external resource links allow only HTTP or HTTPS without embedded credentials.
+The access token lives in memory. A host-only HttpOnly cookie supplies refresh credentials. Local storage holds a random change marker only. Keep raw API diagnostics out of the UI. Chat skips raw HTML and images, and external resource links allow only HTTP or HTTPS without embedded credentials.
 
 
 ### Phase 8.1 - New-account behavior
@@ -91,3 +91,9 @@ Run npm run check for browser fixtures covering empty accounts, pending analysis
 ## Phase 8.3 private originals (2026-12-25)
 
 ResumeFiles lists account versions and refreshes the analysis after deletion. KnowledgeBase offers downloads for saved originals. PrivateDownload requests a download with the authenticated API client. Local bytes use a temporary browser object URL. For R2 the browser follows a short-lived HTTPS download URL directly without sending the app bearer token. No storage credentials belong in Vite. Browser checks used mocked responses. Live R2 verification remains pending.
+
+## Phase 9.1 sessions (2026-12-26)
+
+AuthContext restores sessions through POST /auth/refresh followed by GET /auth/me. Login and signup return an access token valid for up to 15 minutes. Session expiry is fixed at seven days. The Axios client sends X-Session on refresh and logout, shares concurrent refreshes and retries an expired bearer once. Web Locks serialize cookie changes on supported browsers. A stale tab should reload on marker changes. Logout waits for server confirmation before clearing the query cache and navigating. A connection failure asks the user to retry.
+
+The frontend check passed with 22 logic, 10 UI and 10 browser tests plus production build. Chrome to local Express and PostgreSQL verified encrypted authentication and reload with synthetic users. HTTPS deployment still needs a real-browser check for cross-site cookie blocking. Existing users sign in again after the upgrade.
